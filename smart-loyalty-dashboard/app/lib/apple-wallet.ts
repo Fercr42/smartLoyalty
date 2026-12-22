@@ -11,6 +11,7 @@ import { cleanLoyalty, formatBalance } from "./loyalty-mode";
 import { cleanRewards, nextRewardText } from "./rewards";
 import type { WalletCompany } from "./google-wallet";
 import { passcreatorReady } from "./passcreator-config";
+import { walletwalletReady } from "./walletwallet-config";
 
 // Apple Wallet: un pase .pkpass (tipo storeCard) por cliente, firmado con el certificado del Pass Type ID.
 // El iPhone se registra en /api/wallet/apple/v1/... y pide el pase nuevo cuando le avisamos por APNs.
@@ -47,8 +48,10 @@ export function appleConfig(env: Record<string, string | undefined> = process.en
   return complete ? config : null;
 }
 
-// Con certificado propio se firma aquí; si no, Passcreator firma los pases por nosotros.
-export const appleProvider = (): "own" | "passcreator" | null => (appleConfig() ? "own" : passcreatorReady() ? "passcreator" : null);
+// Quién firma el pase: certificado propio > WalletWallet > Passcreator.
+export type AppleProvider = "own" | "walletwallet" | "passcreator";
+export const appleProvider = (): AppleProvider | null =>
+  appleConfig() ? "own" : walletwalletReady() ? "walletwallet" : passcreatorReady() ? "passcreator" : null;
 export const appleWalletEnabled = () => appleProvider() !== null;
 
 // Número de serie del pase: "{companyId}.{memberId}".
