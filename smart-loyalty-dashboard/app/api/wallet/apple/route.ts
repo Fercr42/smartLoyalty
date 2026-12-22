@@ -2,10 +2,11 @@ import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { NextRequest } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../../firebase/admin";
-import { appleConfig } from "../../../lib/apple-wallet";
+import { appleConfig, appleProvider } from "../../../lib/apple-wallet";
 import { buildMemberPass } from "../../../lib/apple-wallet-updates";
-import { passcreatorReady } from "../../../lib/passcreator-config";
 import { passLink } from "../../../lib/passcreator";
+import { walletwalletDownload } from "../../../lib/walletwallet";
+import { walletwalletKey } from "../../../lib/walletwallet-config";
 import { publicOrigin } from "../../../lib/origin";
 
 export const runtime = "nodejs";
@@ -15,17 +16,19 @@ const COMPANY_ID = /^[A-Za-z0-9]{10,64}$/;
 const MEMBER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LINK_MS = 5 * 60_000;
 
-// Firma del enlace de descarga. La clave sale de la llave privada del certificado (no hace falta otra variable).
+// Firma del enlace de descarga. La clave sale de un secreto que ya existe (no hace falta otra variable):
+// la llave privada del certificado o, con WalletWallet, su API key.
 function linkSignature(companyId: string, memberId: string, expires: number) {
-  const config = appleConfig();
-  const key = createHash("sha256").update(`apple-download:${config?.signerKey ?? ""}`).digest();
+  const secret = appleConfig()?.signerKey ?? walletwalletKey();
+  if (!secret) throw new Error("Apple Wallet sin secreto para firmar enlaces");
+  const key = createHash("sha256").update(`apple-download:${secret}`).digest();
   return createHmac("sha256", key).update(`${companyId}.${memberId}.${expires}`).digest("base64url");
 }
 
 // 1) La página del cliente pide el enlace. Crea su registro si aún no existe (igual que Google Wallet).
 export async function POST(req: NextRequest) {
-  const own = Boolean(appleConfig());
-  if (!own && !passcreatorReady()) return Response.json({ error: "Apple Wallet aún no está configurado" }, { status: 503 });
+  const provider = appleProvider();
+  if (!provider) return Response.json({ error: "Apple Wallet aún no está configurado" }, { status: 503 });
   const { companyId, memberId } = await req.json().catch(() => ({}));
   if (!COMPANY_ID.test(companyId ?? "") || !MEMBER_ID.test(memberId ?? "")) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
@@ -39,7 +42,7 @@ export async function POST(req: NextRequest) {
     .catch(() => {}); // ya existía
 
   // Sin certificado propio: Passcreator crea el pase y nos da el enlace para guardarlo.
-  if (!own) {
+  if (provider === "passcreator") {
     try {
       const url = await passLink(companyId, memberId, publicOrigin(req.nextUrl.origin));
       if (!url) return Response.json({ error: "Tarjeta no encontrada" }, { status: 404 });
@@ -50,6 +53,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Certificado propio o WalletWallet: el pase se entrega en el GET de abajo.
   const expires = Date.now() + LINK_MS;
   const params = new URLSearchParams({ companyId, memberId, e: String(expires), s: linkSignature(companyId, memberId, expires) });
   return Response.json({ url: `/api/wallet/apple?${params}` });
@@ -58,7 +62,8 @@ export async function POST(req: NextRequest) {
 // 2) Safari abre el enlace y ofrece guardar el pase. Es un GET porque Safari solo lo ofrece al navegar.
 // El enlace vence en 5 minutos y no crea clientes.
 export async function GET(req: NextRequest) {
-  if (!appleConfig()) return new Response("Apple Wallet aún no está configurado", { status: 503 });
+  const provider = appleProvider();
+  if (provider !== "own" && provider !== "walletwallet") return new Response("Apple Wallet aún no está configurado", { status: 503 });
   const q = req.nextUrl.searchParams;
   const companyId = q.get("companyId") ?? "";
   const memberId = q.get("memberId") ?? "";
@@ -71,7 +76,17 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const pass = await buildMemberPass(companyId, memberId, publicOrigin(req.nextUrl.origin));
+    const origin = publicOrigin(req.nextUrl.origin);
+    let pass: Buffer | null;
+    if (provider === "walletwallet") {
+      // WalletWallet: pase nuevo en .pkpass, o su página para volver a agregar uno que ya existía.
+      const result = await walletwalletDownload(companyId, memberId, origin);
+      if (!result) return new Response("Tarjeta no encontrada", { status: 404 });
+      if (result.redirect) return Response.redirect(result.redirect, 303);
+      pass = result.pkpass ?? null;
+    } else {
+      pass = await buildMemberPass(companyId, memberId, origin);
+    }
     if (!pass) return new Response("Tarjeta no encontrada", { status: 404 });
     return new Response(new Uint8Array(pass), {
       headers: {
@@ -82,7 +97,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (e) {
-    console.error("Apple Wallet", e);
+    console.error(`Apple Wallet (${provider})`, e);
     return new Response("No se pudo crear la tarjeta", { status: 500 });
   }
 }
