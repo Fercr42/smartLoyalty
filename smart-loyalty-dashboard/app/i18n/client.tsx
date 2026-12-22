@@ -31,6 +31,12 @@ export function useSetLocale() {
   return useCallback(
     (locale: Locale) => {
       document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
+      // La portada animada mide y mueve el texto por su cuenta: con otro idioma hay que empezarla de nuevo.
+      // Si solo se refresca, React le quita la clase "is-ready" y todo queda invisible.
+      if (document.querySelector("[data-nv]")) {
+        window.location.reload();
+        return;
+      }
       document.documentElement.lang = locale;
       router.refresh();
     },
