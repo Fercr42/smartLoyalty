@@ -54,6 +54,15 @@ describe("WalletWallet: pase del cliente", () => {
     const noRewards = { ...company, name: "Restaurante y Bar Los Potrillos de Don Fernando", loyalty: { mode: "stamps", rewards: [] } };
     const body = walletwalletBody(noRewards, MEMBER, { stamps: 0 }, ORIGIN, { pro: false });
     expect(body.primaryFields.length || body.logoText).toBeTruthy();
+
+    // Nombre largo con logo y franja (falló con Rancho Potrillos): el nombre no cabe junto al saldo.
+    const long = { ...company, name: "Rancho Potrillos de Don Fernando" };
+    const full = walletwalletBody(long, MEMBER, { stamps: 0 }, ORIGIN, { images });
+    expect(full.primaryFields).toEqual([]);
+    expect(full.logoText).toBe("\u00a0");
+    // Logo ancho: el nombre ya va dentro del logo.
+    const wide = { ...company, walletCard: { wideLogoUrl: "https://example.com/ancho.png" } };
+    expect(walletwalletBody(wide, MEMBER, { stamps: 0 }, ORIGIN, { images }).logoText).toBeTruthy();
   });
 
   it("respeta los límites de WalletWallet", () => {

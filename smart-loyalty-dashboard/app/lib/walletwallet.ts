@@ -75,6 +75,8 @@ const field = (f: JsonField): WWField => ({
   ...(f.changeMessage ? { changeMessage: clip(f.changeMessage, 128) } : {}),
 });
 
+const BLANK = "\u00a0";
+
 export type WWImages = { icon?: string; logo?: string; strip?: string };
 
 // Cuerpo del pase en el formato de WalletWallet. Función pura (sin red) para poder probarla.
@@ -100,9 +102,9 @@ export function walletwalletBody(
   const name = json.organizationName;
   // WalletWallet exige logoText o un campo principal. Si el nombre no cabe junto al saldo, va el logo solo.
   const primary = balanceOnTop ? [] : header.map(field);
+  // Con logo se manda un espacio duro: WalletWallet rechaza el pase sin texto, y así no se ve nada de más.
   const logoText =
-    json.logoText ??
-    (primary.length || withImages.logo ? undefined : (logoTextFor(name, false) ?? clip(name, 24)));
+    json.logoText ?? (primary.length ? undefined : withImages.logo ? BLANK : (logoTextFor(name, false) ?? clip(name, 24)));
   // Hasta 10 campos atrás; el código de la tarjeta siempre queda.
   const backFields = [...back.filter((f) => f !== code).slice(0, code ? 9 : 10), ...(code ? [code] : [])];
 
@@ -271,11 +273,12 @@ export async function walletwalletSelfTest(origin: string) {
   steps.usage = await call("/api/auth/usage", "GET");
   const company: AppleCompany = {
     id: "PRUEBAwalletwallet",
-    name: "Café Luna",
+    name: "Rancho Café Luna de la Montaña", // largo, con logo y portada: el caso más exigente
+    logoUrl: "https://smartloyalty.app/brand/mark.png",
     brandColor: "#2a1c15",
     description: "Pase de prueba de Smart Loyalty",
     loyalty: { mode: "stamps", rewards: [{ id: "r1", title: "Café gratis", stamps: 10 }] },
-    walletCard: { header: "Cliente frecuente" },
+    walletCard: { header: "Cliente frecuente", heroUrl: "https://smartloyalty.app/brand/mark.png" },
   };
   const memberId = "3f9a12bc-1111-4222-8333-444455556666";
   const images = await walletwalletImages(company, origin);
