@@ -4,6 +4,7 @@ import { adminDb } from "../../firebase/admin";
 import { CARD_FONTS, cleanDesign, type CardDesign, type CardSize } from "../../lib/card-design";
 import { cleanLoyalty, formatBalance, type LoyaltyConfig } from "../../lib/loyalty-mode";
 import { cleanRewards, type Reward } from "../../lib/rewards";
+import { StampDots, stampProgress } from "../../lib/stamp-dots";
 import { companyLocale, fmt } from "../../i18n/config";
 import { messages, type Messages } from "../../i18n/messages";
 
@@ -111,6 +112,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
   // La meta puede ser grande: la tarjeta muestra el número de puntos y una barra.
   const goal = Math.max(next?.stamps ?? 500, 1);
   const filled = Math.min(stamps, goal);
+  // Con sellos se dibujan uno por uno; si no, el número y la barra.
+  const dots = stampProgress({ ...company.loyalty, rewards: company.rewards }, stamps);
   const number = (value: number) => formatBalance(value, company.loyalty, company.locale);
   const unit = company.pass.unit[company.loyalty.mode];
   const progress = !next
@@ -219,6 +222,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
         </div>
       )}
 
+      {dots ? (
+        <StampDots
+          progress={dots}
+          width={areaWidth}
+          height={px(variant === "card" ? 290 : 150)}
+          ink={design.accentColor}
+          mark={design.bgColor}
+        />
+      ) : (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", alignSelf: "center", gap: px(variant === "card" ? 16 : 10) }}>
         <div
           style={{
@@ -234,6 +246,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
           <div style={{ display: "flex", width: Math.round((filled / goal) * areaWidth), backgroundColor: design.accentColor }} />
         </div>
       </div>
+      )}
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
         <div style={{ fontSize: px(variant === "card" ? 30 : 24), color: design.accentColor }}>{progress}</div>

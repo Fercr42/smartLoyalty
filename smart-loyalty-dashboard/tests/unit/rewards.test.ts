@@ -42,8 +42,8 @@ describe("nextRewardText", () => {
   });
 
   it("avisa el premio disponible más alto", () => {
-    expect(nextRewardText(rewards, 7, t)).toBe("Premio disponible: Bebida");
-    expect(nextRewardText(rewards, 12, t)).toBe("Premio disponible: Platillo");
+    expect(nextRewardText(rewards, 7, t)).toBe("Bebida · ¡Ven a canjearlo!");
+    expect(nextRewardText(rewards, 12, t)).toBe("Platillo · ¡Ven a canjearlo!");
     expect(nextRewardText(rewards, 3, messages.en.rewardText)).toBe("Bebida · 2 to go");
   });
 

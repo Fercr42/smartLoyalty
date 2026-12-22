@@ -1,7 +1,8 @@
 // Lo que ve el cliente: página del QR, tarjeta, encuesta, promoción, y el escáner del equipo.
 
 export const rewardText = {
-  ready: "Premio disponible: {reward}",
+  ready: "{reward} · ¡Ven a canjearlo!",
+  staffReady: "Premio disponible: {reward}",
   next: "{reward} · faltan {count}",
   keepGoing: "Sigue sumando",
 };

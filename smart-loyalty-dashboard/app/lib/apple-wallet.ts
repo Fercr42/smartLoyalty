@@ -77,7 +77,7 @@ export function validPassAuth(header: string | null, expected: string | undefine
 }
 
 export type AppleMember = { stamps?: number; name?: string; applePromo?: Promo };
-export type Promo = { title?: string; body?: string; at?: number };
+export type Promo = { title?: string; body?: string; at?: number; url?: string };
 export type AppleCompany = WalletCompany & { appleWalletPromo?: Promo };
 
 const LINK = /^(https:\/\/|tel:|mailto:)\S+$/;
@@ -172,6 +172,8 @@ export function passJson({
     ...(promo
       ? [{ key: "promo", label: p.latestPromo, value: clip(`${promo.title}\n${promo.body ?? ""}`, 500), changeMessage: "%@" }]
       : []),
+    // Tocar la notificación solo abre la tarjeta (así es Apple): el enlace a la promo va enseguida.
+    ...(promo && /^https:\/\/\S{1,240}$/.test(promo.url ?? "") ? [link("promo_link", p.viewPromo, promo.url!)] : []),
     ...(review ? [link("review", p.rateVisit, review)] : []),
     ...(company.description ? [{ key: "about", label: p.about, value: clip(company.description, 500) }] : []),
     ...(card.info ?? [])
