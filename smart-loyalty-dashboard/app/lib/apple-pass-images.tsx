@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import type { WalletCompany } from "./google-wallet";
 import { passColors, stripSource, type PassImages } from "./apple-wallet";
+import { cleanDesign } from "./card-design";
+import { StampDots, stampProgress } from "./stamp-dots";
 
 // Imágenes del pase de Apple Wallet. Apple solo acepta PNG y tamaños fijos (@1x, @2x, @3x),
 // así que el logo y la portada (que pueden ser JPG o WebP) se vuelven a dibujar aquí.
@@ -35,7 +37,11 @@ export async function renderPassImages(company: WalletCompany, origin: string, s
   const colors = passColors(company);
   const logoUrl = absolute(company.logoUrl, origin);
   const wideLogo = absolute(company.walletCard?.wideLogoUrl, origin);
-  const strip = stripUrl ?? stripSource(company, origin, stamps);
+  // Con sellos, la franja los lleva dibujados uno por uno sobre el fondo o la foto del negocio.
+  const dots = stripUrl === undefined ? stampProgress(company.loyalty, stamps) : null;
+  const design = colors.drawn ? cleanDesign(company.cardDesign, company.brandColor) : null;
+  const photoUrl = design ? (design.bgType === "image" ? design.bgImageUrl : "") : (company.walletCard?.heroUrl ?? "");
+  const strip = dots ? absolute(photoUrl, origin) : (stripUrl ?? stripSource(company, origin, stamps));
   const [hasLogo, hasWide, hasStrip] = await Promise.all([reachable(logoUrl), reachable(wideLogo), reachable(strip)]);
   const initial = (company.name ?? "").trim().charAt(0).toUpperCase() || "★";
   const images: PassImages = {};
@@ -88,7 +94,35 @@ export async function renderPassImages(company: WalletCompany, origin: string, s
       }
 
       // Franja: la tarjeta dibujada con los puntos, o la portada.
-      if (hasStrip) {
+      if (dots) {
+        const width = STRIP.width * scale;
+        const height = STRIP.height * scale;
+        const background =
+          design?.bgType === "gradient"
+            ? { backgroundImage: `linear-gradient(${design.bgAngle}deg, ${design.bgColor}, ${design.bgColor2})` }
+            : { backgroundColor: colors.background };
+        images[`strip${s}.png` as keyof PassImages] = await png(
+          <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", alignItems: "center", justifyContent: "center", ...background }}>
+            {hasStrip ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={strip} width={width} height={height} style={{ position: "absolute", left: 0, top: 0, objectFit: "cover" }} alt="" />
+            ) : null}
+            {hasStrip ? (
+              // Oscurece la foto para que los sellos se distingan.
+              <div style={{ position: "absolute", left: 0, top: 0, width, height, backgroundColor: `rgba(0,0,0,${Math.max(design?.bgOverlay ?? 0, 0.5)})` }} />
+            ) : null}
+            <StampDots
+              progress={dots}
+              width={width - 32 * scale}
+              height={height - 20 * scale}
+              ink={design ? design.accentColor : hasStrip ? "#ffffff" : colors.foreground}
+              mark={hasStrip && !design ? "#222222" : colors.background}
+            />
+          </div>,
+          width,
+          height
+        );
+      } else if (hasStrip) {
         const width = STRIP.width * scale;
         const height = STRIP.height * scale;
         images[`strip${s}.png` as keyof PassImages] = await png(

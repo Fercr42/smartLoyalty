@@ -5,6 +5,7 @@ import { logoTextFor, passColors, passJson, type AppleCompany, type AppleMember,
 import { renderPassImages } from "./apple-pass-images";
 import { passcreatorStrip } from "./passcreator";
 import { validLocation } from "./location";
+import { stampProgress } from "./stamp-dots";
 import { walletwalletKey } from "./walletwallet-config";
 
 // Apple Wallet a través de WalletWallet (walletwallet.dev), mientras no tengamos certificado propio de Apple.
@@ -105,6 +106,7 @@ export function walletwalletBody(
   // Con logo se manda un espacio duro: WalletWallet rechaza el pase sin texto, y así no se ve nada de más.
   const logoText =
     json.logoText ?? (primary.length ? undefined : withImages.logo ? BLANK : (logoTextFor(name, false) ?? clip(name, 24)));
+  const offers = back.find((f) => f.key === "promo_link")?.value ?? back.find((f) => f.key === "promos")?.value;
   // Hasta 10 campos atrás; el código de la tarjeta siempre queda.
   const backFields = [...back.filter((f) => f !== code).slice(0, code ? 9 : 10), ...(code ? [code] : [])];
 
@@ -124,6 +126,9 @@ export function walletwalletBody(
     ...(withImages.icon ? { iconURL: withImages.icon } : {}),
     ...(withImages.logo ? { logoURL: withImages.logo } : {}),
     ...(withImages.strip ? { stripURL: withImages.strip } : {}),
+    // Botón debajo de la tarjeta (iOS 27 en adelante): abre la última promoción o, si no hay, la página del negocio.
+    // Apple no deja que la notificación abra otra cosa que la tarjeta: este es el camino más corto.
+    ...(pro && offers ? { featuredActions: [{ identifier: "offers", type: "viewOffersRewards", url: offers }] } : {}),
     ...(location ? { locations: [{ latitude: location.lat, longitude: location.lng, relevantText: clip(name, 128) }] } : {}),
     sharingProhibited: true,
   };
@@ -131,8 +136,10 @@ export function walletwalletBody(
 
 // Imágenes en PNG como data URI (las mismas del pase propio). Así WalletWallet no tiene que descargar
 // nuestras URLs (la versión de prueba está protegida) y los formatos WebP no dan problema.
-export async function walletwalletImages(company: AppleCompany, origin: string): Promise<WWImages> {
-  const png: PassImages = await renderPassImages(company, origin, 0, passcreatorStrip(company, origin));
+// Con sellos, la franja es distinta para cada cliente: lleva los suyos dibujados.
+export async function walletwalletImages(company: AppleCompany, origin: string, stamps: number): Promise<WWImages> {
+  const dots = stampProgress(company.loyalty, stamps);
+  const png: PassImages = await renderPassImages(company, origin, stamps, dots ? undefined : passcreatorStrip(company, origin));
   const uri = (buf?: Buffer) => (buf?.length && buf.length < 900_000 ? `data:image/png;base64,${buf.toString("base64")}` : undefined);
   return {
     icon: uri(png["icon@3x.png"] ?? png["icon@2x.png"] ?? png["icon.png"]),
@@ -185,7 +192,7 @@ export async function walletwalletDownload(companyId: string, memberId: string, 
   const loaded = await load(companyId, memberId);
   if (!loaded) return null;
   const { company, memberRef, data, own } = loaded;
-  const images = await walletwalletImages(company, origin);
+  const images = await walletwalletImages(company, origin, data.stamps ?? 0);
   const build = (pro: boolean) => walletwalletBody(company, memberId, data, origin, { images, pro });
 
   const shareUrl = own?.shareUrl ?? "";
@@ -230,8 +237,14 @@ export async function refreshWalletwalletPasses(companyId: string, memberIds: st
 
   const company = await companyRef.get();
   if (!company.exists) return 0;
-  // Las imágenes son iguales para todos los clientes: se dibujan una sola vez.
-  const images = await walletwalletImages({ ...company.data(), id: companyId } as AppleCompany, origin);
+  // Las imágenes se repiten entre clientes con los mismos sellos: se dibujan una vez por cantidad.
+  const companyData = { ...company.data(), id: companyId } as AppleCompany;
+  const drawn = new Map<string, Promise<WWImages>>();
+  const imagesFor = (stamps: number) => {
+    const key = JSON.stringify(stampProgress(companyData.loyalty, stamps));
+    if (!drawn.has(key)) drawn.set(key, walletwalletImages(companyData, origin, stamps));
+    return drawn.get(key)!;
+  };
 
   let changed = 0;
   let failed = 0;
@@ -242,6 +255,7 @@ export async function refreshWalletwalletPasses(companyId: string, memberIds: st
         const serial = loaded?.own?.serial;
         if (!loaded || !serial) return;
         try {
+          const images = await imagesFor(loaded.data.stamps ?? 0);
           const res = await update(serial, (pro) => walletwalletBody(loaded.company, doc.id, loaded.data, origin, { images, pro }));
           if (!res.unchanged) changed++;
         } catch (e) {
@@ -278,10 +292,11 @@ export async function walletwalletSelfTest(origin: string) {
     brandColor: "#2a1c15",
     description: "Pase de prueba de Smart Loyalty",
     loyalty: { mode: "stamps", rewards: [{ id: "r1", title: "Café gratis", stamps: 10 }] },
+    appleWalletPromo: { title: "2x1 de prueba", body: "Solo hoy", at: 1, url: "https://smartloyalty.app/demo" },
     walletCard: { header: "Cliente frecuente", heroUrl: "https://smartloyalty.app/brand/mark.png" },
   };
   const memberId = "3f9a12bc-1111-4222-8333-444455556666";
-  const images = await walletwalletImages(company, origin);
+  const images = await walletwalletImages(company, origin, 5);
   steps.images = Object.fromEntries(Object.entries(images).map(([k, v]) => [k, v ? `${Math.round(v.length / 1024)} KB` : "no"]));
   const created = await send<Created>("/api/passes", "POST", (pro) =>
     walletwalletBody(company, memberId, { stamps: 4, name: "Ana" }, origin, { images, pro })

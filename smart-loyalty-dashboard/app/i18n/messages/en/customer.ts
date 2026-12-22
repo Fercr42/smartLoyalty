@@ -1,7 +1,8 @@
 import type { Messages } from "../es";
 
 export const rewardText: Messages["rewardText"] = {
-  ready: "Reward available: {reward}",
+  ready: "{reward} · Come and claim it!",
+  staffReady: "Reward available: {reward}",
   next: "{reward} · {count} to go",
   keepGoing: "Keep collecting",
 };

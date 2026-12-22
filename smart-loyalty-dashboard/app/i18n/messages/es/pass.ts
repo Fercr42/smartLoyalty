@@ -28,6 +28,7 @@ export const pass = {
   rateVisit: "⭐ Califica tu visita",
   reviewWalletHint: "Abre tu tarjeta y toca “⭐ Califica tu visita”.",
   latestPromo: "Última promoción",
+  viewPromo: "👉 Ver promoción",
   balanceChanged: "Ahora tienes %@",
   cardCode: "Código de tarjeta",
 };

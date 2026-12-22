@@ -8,7 +8,7 @@ type Source = {
   brandColor?: unknown;
   language?: unknown;
   walletCard?: { header?: unknown };
-  loyalty?: { rewards?: unknown };
+  loyalty?: { rewards?: unknown; mode?: unknown };
   cardDesign?: unknown;
 };
 
@@ -24,7 +24,7 @@ const stable = (value: unknown): string =>
       : JSON.stringify(value ?? null);
 
 export function cardImageVersion(c: Source) {
-  const text = stable([c.cardDesign, c.name, c.logoUrl, c.brandColor, c.language, c.walletCard?.header, c.loyalty?.rewards]);
+  const text = stable([c.cardDesign, c.name, c.logoUrl, c.brandColor, c.language, c.walletCard?.header, c.loyalty?.rewards, c.loyalty?.mode]);
   let hash = 5381;
   for (let i = 0; i < text.length; i++) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
   return hash.toString(36);

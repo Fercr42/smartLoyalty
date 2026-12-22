@@ -11,6 +11,7 @@ import { describeLink } from "../lib/links";
 import { parseMapsLink, validLocation, type LatLng } from "../lib/location";
 import { syncWalletCards } from "../lib/walletClient";
 import { cleanRewards } from "../lib/rewards";
+import { StampDots, stampProgress, type StampProgress } from "../lib/stamp-dots";
 import { cleanDesign } from "../lib/card-design";
 
 type InfoRow = { label: string; value: string };
@@ -43,6 +44,7 @@ export default function WalletCardEditor() {
   const [view, setView] = useState<"google" | "apple">("google");
   const [mode, setMode] = useState<"stamps" | "points" | "cashback">("points");
   const [reward, setReward] = useState("");
+  const [dots, setDots] = useState<StampProgress | null>(null);
   // Si el diseño de marca está activado para Wallet, los colores salen de ahí (no del color de abajo).
   const [designColors, setDesignColors] = useState<{ bg: string; text: string; accent: string } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -64,6 +66,7 @@ export default function WalletCardEditor() {
         setInfo(threeInfo(card.info));
         const loyaltyMode = data.loyalty?.mode;
         if (loyaltyMode === "stamps" || loyaltyMode === "points" || loyaltyMode === "cashback") setMode(loyaltyMode);
+        setDots(stampProgress(data.loyalty, 4));
         setReward(cleanRewards(data.loyalty?.rewards)[0]?.title ?? "");
         if (data.cardDesign) {
           const design = cleanDesign(data.cardDesign, data.brandColor);
@@ -444,6 +447,7 @@ export default function WalletCardEditor() {
             logo={wideLogoPreview || company.logoUrl}
             wide={Boolean(wideLogoPreview)}
             hero={heroPreview}
+            dots={dots}
             balanceLabel={m.pass.unit[mode]}
             balance={mode === "stamps" ? "4" : mode === "points" ? "120" : "1.200"}
             memberLabel={header || m.pass.member}
@@ -521,6 +525,7 @@ function ApplePassPreview({
   logo,
   wide,
   hero,
+  dots,
   balanceLabel,
   balance,
   memberLabel,
@@ -536,6 +541,7 @@ function ApplePassPreview({
   logo: string;
   wide: boolean;
   hero: string;
+  dots: StampProgress | null;
   balanceLabel: string;
   balance: string;
   memberLabel: string;
@@ -557,7 +563,14 @@ function ApplePassPreview({
           <p className="text-xl leading-none font-medium tabular-nums">{balance}</p>
         </div>
       </div>
-      {hero ? (
+      {dots ? (
+        <div
+          className="w-full aspect-[375/123] flex items-center justify-center bg-cover bg-center"
+          style={hero ? { backgroundImage: `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)), url("${hero}")` } : undefined}
+        >
+          <StampDots progress={dots} width={300} height={92} ink={hero && label === fg ? "#ffffff" : label} mark={hero && label === fg ? "#222222" : color} />
+        </div>
+      ) : hero ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={hero} alt="" className="w-full aspect-[375/123] object-cover" />
       ) : (

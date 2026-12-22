@@ -27,6 +27,7 @@ export const pass: Messages["pass"] = {
   rateVisit: "⭐ ให้คะแนนการมาใช้บริการ",
   reviewWalletHint: "เปิดบัตรของคุณแล้วแตะ “⭐ ให้คะแนนการมาใช้บริการ”",
   latestPromo: "โปรโมชันล่าสุด",
+  viewPromo: "👉 ดูโปรโมชัน",
   balanceChanged: "ตอนนี้คุณมี %@",
   cardCode: "รหัสบัตร",
 };

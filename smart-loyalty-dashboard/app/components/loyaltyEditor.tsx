@@ -6,6 +6,7 @@ import { db } from "../firebase/config";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../i18n/client";
 import { cleanBusinessType, type BusinessType } from "../lib/business-types";
+import { MAX_DOTS } from "../lib/stamp-dots";
 import { cleanLoyalty, DEFAULT_PERCENT, DEFAULT_RULE, earnedFor, formatBalance, LOYALTY_MODES, type LoyaltyMode } from "../lib/loyalty-mode";
 import { publicOrigin } from "../lib/origin";
 import { cleanRewards, MAX_REWARDS, REVIEW_DELAY_DEFAULT_MIN, reviewDelayMinutes } from "../lib/rewards";
@@ -28,6 +29,7 @@ type Notice = { ok: boolean; text: string } | null;
 type Feedback = { id: string; rating: number; comment: string; code: string | null; at?: Timestamp };
 
 const HINT_POINTS = ["400", "800", "2000"];
+const HINT_STAMPS = ["10", "20", "30"];
 const newRow = (): Row => ({ id: crypto.randomUUID().slice(0, 8), title: "", stamps: "" });
 
 export default function LoyaltyEditor() {
@@ -213,8 +215,8 @@ export default function LoyaltyEditor() {
       <div className="flex flex-col gap-6">
         <form onSubmit={saveRewards} className="flex flex-col gap-3">
           <div>
-            <h3 className="font-semibold text-gray-900">{t.title}</h3>
-            <p className="text-sm text-gray-600">{t.leadPoints}</p>
+            <h3 className="font-semibold text-gray-900">{mode === "stamps" ? t.titleStamps : t.title}</h3>
+            <p className="text-sm text-gray-600">{mode === "stamps" ? t.leadStamps : t.leadPoints}</p>
           </div>
 
           <fieldset className="border rounded-lg p-3 flex flex-col gap-3">
@@ -329,11 +331,11 @@ export default function LoyaltyEditor() {
                 inputMode="numeric"
                 min={1}
                 max={1_000_000}
-                placeholder={HINT_POINTS[i] ?? "1000"}
+                placeholder={mode === "stamps" ? (HINT_STAMPS[i] ?? "30") : (HINT_POINTS[i] ?? "1000")}
                 value={row.stamps}
                 onChange={(e) => updateRow(row.id, "stamps", e.target.value)}
                 className="border p-2 rounded tabular-nums"
-                aria-label={t.pointsNeeded}
+                aria-label={mode === "stamps" ? t.stampsGoal : t.pointsNeeded}
               />
               <button
                 type="button"
@@ -345,6 +347,9 @@ export default function LoyaltyEditor() {
               </button>
             </div>
           ))}
+          {mode === "stamps" && rows.some((r) => Number(r.stamps) > MAX_DOTS) && (
+            <p className="text-sm text-amber-700">{tf(t.goalTooBig, { max: MAX_DOTS })}</p>
+          )}
           {rows.length < MAX_REWARDS && (
             <button
               type="button"

@@ -298,7 +298,7 @@ export default function StaffScanner({ companyId }: { companyId: string }) {
               </p>
               <p className="text-gray-600">{unidad}</p>
               {rewards.length > 0 && (
-                <p className="text-sm text-gray-800 mt-1">{nextRewardText(rewards, member.stamps, m.rewardText)}</p>
+                <p className="text-sm text-gray-800 mt-1">{nextRewardText(rewards, member.stamps, { ...m.rewardText, ready: m.rewardText.staffReady })}</p>
               )}
             </div>
             {pideMonto && (
