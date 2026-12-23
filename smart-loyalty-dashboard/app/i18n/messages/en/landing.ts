@@ -72,7 +72,7 @@ export const landing: Messages["landing"] = {
   eyebrow: "For restaurants, barbershops, salons, cafés, gyms and more",
   title: "Bring your customers back, no app to download.",
   lead:
-    "One QR code on your counter. Your customers earn points with every purchase, get your promotions and save their card in Google Wallet or Apple Wallet (coming soon). You see who comes back.",
+    "One QR code on your counter. Your customers earn points with every purchase, get your promotions and save their card in Google Wallet or Apple Wallet. You see who comes back.",
   ctaTrial: "Try {days} days free",
   ctaHow: "See how it works",
   noCard: "No credit card. Your QR ready in 10 minutes.",
@@ -98,7 +98,7 @@ export const landing: Messages["landing"] = {
   featuresLead: "One tool, from your phone or computer.",
   features: [
     { title: "Phone notifications", text: "Promotions, opening hours and events right on the customer's screen, with a photo and a button." },
-    { title: "Card in Google Wallet and Apple Wallet", text: "With your logo, colors and cover. Updates itself with every purchase. Apple Wallet: coming soon." },
+    { title: "Card in Google Wallet and Apple Wallet", text: "With your logo, colors and cover. Updates itself with every purchase. On Android and iPhone." },
     { title: "Stamps, points or cashback", text: "You choose how to reward: 1 stamp per visit, points by amount, or a % back in money." },
     { title: "Single-use coupons", text: "“20% off today”. Validated at checkout and can't be used twice." },
     { title: "Scheduled and targeted sends", text: "Schedule Friday at 5 pm or message only frequent or inactive customers." },
@@ -117,9 +117,9 @@ export const landing: Messages["landing"] = {
   ],
   faqTitle: "Frequently asked questions",
   faq: [
-    { q: "Do my customers have to download an app?", a: "No. They scan the QR and everything happens in their phone's browser. On Android they save the card in Google Wallet, and on iPhone they'll be able to save it in Apple Wallet (coming soon)." },
+    { q: "Do my customers have to download an app?", a: "No. They scan the QR and everything happens in their phone's browser. On Android they save the card in Google Wallet, and on iPhone, in Apple Wallet." },
     { q: "Does it work for my kind of business?", a: "Yes, if your customers come back: restaurants, cafés, bars, barbershops, beauty salons, spas, gyms, car washes, vets, shops and more. You set the rewards and the messages." },
-    { q: "Does it work on iPhone?", a: "Yes. Today the customer adds the page to their home screen to get notifications and sees their point card right there. Very soon they'll also be able to save the card in Apple Wallet." },
+    { q: "Does it work on iPhone?", a: "Yes. The customer saves their card in Apple Wallet with one tap and it updates on its own. If they also add the page to their home screen, they get your notifications with sound." },
     { q: "Is it available in other languages?", a: "Yes. The whole product is in Spanish, English and Thai. Everyone sees it in their phone's language and can switch it." },
     { q: "What happens when the free trial ends?", a: "For {days} days you get everything. After that, your customers keep their card and points; to keep sending notifications, activate your plan." },
     { q: "How much does it cost?", a: "{days} days free with everything in Pro. Then choose your plan from {price} USD a month: Essential, Pro or Multi-location. Pay with SINPE Móvil, PayPal or card, monthly or yearly with 2 months free, and cancel anytime." },

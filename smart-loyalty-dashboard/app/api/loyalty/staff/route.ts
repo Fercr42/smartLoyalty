@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { DocumentReference, DocumentSnapshot, FieldPath, FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../../firebase/admin";
 import { canReach, maybeNotifyNearReward } from "../../../lib/automations";
@@ -115,7 +116,7 @@ async function maybeRequestReview(
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const { action, companyId } = body;
   if (!COMPANY_ID.test(companyId ?? "")) return bad("Restaurante inválido");
 
@@ -250,7 +251,7 @@ export async function POST(req: NextRequest) {
       if (action === "stamp") {
         const last = snap.data()?.lastStampAt?.toMillis?.() ?? 0;
         if (!body.force && Date.now() - last < STAMP_COOLDOWN_MS) {
-          throw new LoyaltyError("A esta tarjeta ya se le sumaron puntos hace menos de 1 minuto.", 409);
+          throw new LoyaltyError("A esta tarjeta ya se le sumó hace menos de 1 minuto.", 409);
         }
         // En sellos suma 1 por visita; en puntos y cashback, según el monto de la compra.
         const added = earnedFor(sale, loyalty);

@@ -7,7 +7,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../i18n/client";
 import { cleanBusinessType, type BusinessType } from "../lib/business-types";
 import { MAX_DOTS } from "../lib/stamp-dots";
-import { cleanLoyalty, DEFAULT_PERCENT, DEFAULT_RULE, earnedFor, formatBalance, LOYALTY_MODES, type LoyaltyMode } from "../lib/loyalty-mode";
+import { cleanLoyalty, DEFAULT_PERCENT, DEFAULT_RULE, earnedFor, balanceText, LOYALTY_MODES, type LoyaltyMode } from "../lib/loyalty-mode";
 import { publicOrigin } from "../lib/origin";
 import { cleanRewards, MAX_REWARDS, REVIEW_DELAY_DEFAULT_MIN, reviewDelayMinutes } from "../lib/rewards";
 import { syncWalletCards } from "../lib/walletClient";
@@ -208,11 +208,11 @@ export default function LoyaltyEditor() {
   };
   const exampleSale = (Number(rulePer) || DEFAULT_RULE.per) * 2.4;
   const exampleEarned = earnedFor(exampleSale, config);
-  const unidad = m.pass.unit[mode].toLowerCase();
+  const amount = (n: number) => balanceText(n, config, m.pass.amounts, dateLocale.slice(0, 2));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <div className="flex flex-col gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
+      <div className="flex flex-col gap-6 min-w-0">
         <form onSubmit={saveRewards} className="flex flex-col gap-3">
           <div>
             <h3 className="font-semibold text-gray-900">{mode === "stamps" ? t.titleStamps : t.title}</h3>
@@ -311,12 +311,12 @@ export default function LoyaltyEditor() {
                 ? t.stampExample
                 : tf(t.ruleExample, {
                     sale: `${config.currency}${exampleSale.toLocaleString(dateLocale)}`,
-                    points: `${formatBalance(exampleEarned, config, dateLocale.slice(0, 2))} ${unidad}`,
+                    points: amount(exampleEarned),
                   })}
             </p>
           </fieldset>
           {rows.map((row, i) => (
-            <div key={row.id} className="grid grid-cols-[minmax(0,1fr)_7rem_auto] gap-2 items-center">
+            <div key={row.id} className="grid grid-cols-[minmax(0,1fr)_5.5rem_auto] gap-2 items-center">
               <input
                 id={`reward-title-${row.id}`}
                 placeholder={m.niches.rewardHints[businessType][i] ?? t.rewardName}
@@ -359,7 +359,7 @@ export default function LoyaltyEditor() {
               {t.addReward}
             </button>
           )}
-          <button disabled={savingRewards} className="bg-green-600 text-white p-2 rounded disabled:opacity-50">
+          <button disabled={savingRewards} className="bg-green-700 text-white p-2 rounded disabled:opacity-50">
             {savingRewards ? m.common.saving : t.saveRewards}
           </button>
           {rewardsNotice && (
@@ -494,7 +494,7 @@ export default function LoyaltyEditor() {
         {scanUrl && (
           <div className="flex gap-4 items-center border rounded-lg p-4">
             <div className="bg-white p-1.5 border rounded">
-              <QRCodeSVG value={scanUrl} size={96} />
+              <QRCodeSVG title={t.scannerTitle} value={scanUrl} size={96} />
             </div>
             <div className="min-w-0 flex flex-col gap-1">
               <p className="font-semibold text-gray-900">{t.scannerTitle}</p>
@@ -522,20 +522,20 @@ export default function LoyaltyEditor() {
                   <span className="min-w-0">
                     <b className="text-gray-900">
                       {ev.type === "stamp"
-                        ? tf(t.stamp, { count: ev.amount ?? 0 })
+                        ? tf(t.stamp, { count: amount(ev.amount ?? 0) })
                         : ev.type === "redeem"
                           ? tf(t.redeemed, { reward: ev.rewardTitle ?? "" })
                           : tf(t.usedCoupon, { coupon: ev.couponTitle ?? "" })}
                     </b>{" "}
                     {ev.name ? (
                       <span className="text-gray-700">
-                        {ev.name} <span className="font-mono text-gray-400">#{ev.code}</span>
+                        {ev.name} <span className="font-mono text-gray-500">#{ev.code}</span>
                       </span>
                     ) : (
                       <span className="font-mono text-gray-500">#{ev.code}</span>
                     )}
                     {ev.type !== "coupon" && (
-                      <span className="block text-xs text-gray-500">{tf(t.stampsLeft, { count: ev.stampsAfter ?? 0 })}</span>
+                      <span className="block text-xs text-gray-500">{tf(t.stampsLeft, { count: amount(ev.stampsAfter ?? 0) })}</span>
                     )}
                   </span>
                   <span className="text-gray-500 text-xs whitespace-nowrap tabular-nums">

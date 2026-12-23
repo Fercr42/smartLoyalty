@@ -1,3 +1,6 @@
+import { messages } from "../../app/i18n/messages";
+import { balanceText } from "../../app/lib/loyalty-mode";
+import { fillTemplate } from "../../app/lib/automations-config";
 import { describe, expect, it } from "vitest";
 import { cleanLoyalty, earnedFor, formatBalance, needsSale } from "../../app/lib/loyalty-mode";
 
@@ -32,5 +35,19 @@ describe("formas del programa de lealtad", () => {
     expect(formatBalance(1250, cash)).toBe("₡1250");
     expect(formatBalance(12_500, cash)).toBe("₡12.500");
     expect(formatBalance(12_500, cleanLoyalty({ mode: "points" }))).toBe("12.500");
+  });
+});
+
+describe("Cantidades con su unidad", () => {
+  const t = messages.es.pass.amounts;
+  it("dice sellos, puntos o dinero según el negocio", () => {
+    expect(balanceText(1, cleanLoyalty({ mode: "stamps" }), t)).toBe("1 sello");
+    expect(balanceText(3, cleanLoyalty({ mode: "stamps" }), t)).toBe("3 sellos");
+    expect(balanceText(250, cleanLoyalty({ mode: "points" }), t)).toBe("250 puntos");
+    expect(balanceText(500, cleanLoyalty({ mode: "cashback", currency: "₡" }), t)).toBe("₡500");
+  });
+  it("los mensajes automáticos ya escritos usan la unidad correcta", () => {
+    expect(fillTemplate("Te faltan {puntos} puntos para {premio}.", { points: 2, pointsText: "2 sellos", reward: "Café" })).toBe("Te faltan 2 sellos para Café.");
+    expect(fillTemplate("Faltan {puntos}", { points: 2, pointsText: "2 sellos" })).toBe("Faltan 2");
   });
 });

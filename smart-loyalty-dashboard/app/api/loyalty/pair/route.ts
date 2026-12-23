@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { randomInt } from "crypto";
 import { adminAuth, adminDb } from "../../../firebase/admin";
 import { LinkConflict, linkMember } from "../../../lib/member-link";
@@ -17,7 +18,7 @@ const MEMBER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const codes = adminDb().collection("pairingCodes");
 
   if (body.action === "create") {

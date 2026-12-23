@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../../firebase/admin";
 import { companyLocale } from "../../../i18n/config";
@@ -29,7 +30,7 @@ function validBirthday(value: unknown) {
 // Crea el registro la primera vez. Si llega "birthday" (MM-DD) se guarda, solo una vez.
 // Si llega "name" se guarda (el cliente lo puede cambiar) y se muestra en su tarjeta de Wallet.
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const { companyId, memberId } = body;
   if (!COMPANY_ID.test(companyId ?? "") || !MEMBER_ID.test(memberId ?? "")) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });

@@ -70,7 +70,7 @@ export const landing = {
   eyebrow: "Para restaurantes, barberías, salones, cafés, gimnasios y más",
   title: "Que tus clientes vuelvan, sin descargar ninguna app.",
   lead:
-    "Un código QR en tu mostrador. Tus clientes acumulan puntos con cada compra, reciben tus promociones y guardan su tarjeta en Google Wallet o Apple Wallet (próximamente). Tú ves quién regresa.",
+    "Un código QR en tu mostrador. Tus clientes acumulan puntos con cada compra, reciben tus promociones y guardan su tarjeta en Google Wallet o Apple Wallet. Tú ves quién regresa.",
   ctaTrial: "Probar {days} días gratis",
   ctaHow: "Ver cómo funciona",
   noCard: "Sin tarjeta de crédito. Tu QR listo en 10 minutos.",
@@ -96,7 +96,7 @@ export const landing = {
   featuresLead: "Una sola herramienta, desde tu celular o computadora.",
   features: [
     { title: "Notificaciones al celular", text: "Promociones, horarios y eventos directo en la pantalla del cliente, con foto y botón." },
-    { title: "Tarjeta en Google Wallet y Apple Wallet", text: "Con tu logo, colores y portada. Se actualiza sola con cada compra. Apple Wallet: próximamente." },
+    { title: "Tarjeta en Google Wallet y Apple Wallet", text: "Con tu logo, colores y portada. Se actualiza sola con cada compra. En Android y en iPhone." },
     { title: "Sellos, puntos o cashback", text: "Elegís cómo premiar: 1 sello por visita, puntos según el monto o un % de vuelta en dinero." },
     { title: "Cupones de un solo uso", text: "“20% hoy”. Se valida en caja y no se puede usar dos veces." },
     { title: "Envíos programados y por grupo", text: "Programa el viernes a las 5 pm o escribe solo a clientes frecuentes o inactivos." },
@@ -115,9 +115,9 @@ export const landing = {
   ],
   faqTitle: "Preguntas frecuentes",
   faq: [
-    { q: "¿Mis clientes tienen que descargar una app?", a: "No. Escanean el QR y todo pasa en el navegador del celular. En Android guardan la tarjeta en Google Wallet y en iPhone podrán guardarla en Apple Wallet (próximamente)." },
+    { q: "¿Mis clientes tienen que descargar una app?", a: "No. Escanean el QR y todo pasa en el navegador del celular. En Android guardan la tarjeta en Google Wallet y en iPhone, en Apple Wallet." },
     { q: "¿Sirve para mi tipo de negocio?", a: "Sí, si tus clientes vuelven: restaurantes, cafés, bares, barberías, salones de belleza, spas, gimnasios, lavacar, veterinarias, tiendas y más. Tú defines los premios y los mensajes." },
-    { q: "¿Funciona en iPhone?", a: "Sí. Hoy el cliente agrega la página a su pantalla de inicio para recibir notificaciones y ve su tarjeta de puntos ahí mismo. Muy pronto también podrá guardar la tarjeta en Apple Wallet." },
+    { q: "¿Funciona en iPhone?", a: "Sí. El cliente guarda su tarjeta en Apple Wallet con un toque y se actualiza sola. Si además agrega la página a su pantalla de inicio, recibe tus notificaciones con sonido." },
     { q: "¿Está en otros idiomas?", a: "Sí. Todo el producto está en español, inglés y tailandés. Cada persona lo ve en el idioma de su celular y lo puede cambiar." },
     { q: "¿Qué pasa cuando termina la prueba gratis?", a: "Durante {days} días tienes todo. Al terminar, tus clientes conservan su tarjeta y sus puntos; para seguir enviando notificaciones activas tu plan." },
     { q: "¿Cuánto cuesta?", a: "{days} días gratis con todo lo de Pro. Después eliges tu plan desde {price} USD al mes: Esencial, Pro o Multi-local. Pagas con SINPE Móvil, PayPal o tarjeta, mensual o anual con 2 meses gratis, y cancelas cuando quieras." },

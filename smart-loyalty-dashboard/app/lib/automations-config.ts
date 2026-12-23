@@ -53,7 +53,7 @@ export function cleanAutomations(raw: unknown, defaults: DefaultTexts): Automati
 }
 
 // Variables de los textos. Se aceptan en español y en inglés: {negocio} = {restaurante} = {business}, etc.
-export type TemplateVars = { business?: string; reward?: string; gift?: string; days?: number; points?: number };
+export type TemplateVars = { business?: string; reward?: string; gift?: string; days?: number; points?: number; pointsText?: string };
 const ALIASES: Record<string, keyof TemplateVars> = {
   business: "business",
   negocio: "business",
@@ -69,7 +69,8 @@ const ALIASES: Record<string, keyof TemplateVars> = {
 };
 
 export const fillTemplate = (template: string, vars: TemplateVars) =>
-  template.replace(/\{(\w+)\}/g, (match, key: string) => {
+  // "{puntos} puntos" escrito en un negocio de sellos o cashback: sale "3 sellos" o "₡500".
+  template.replace(/\{(puntos|points)\}\s*(puntos|points?|คะแนน)/gi, (match) => vars.pointsText ?? match).replace(/\{(\w+)\}/g, (match, key: string) => {
     const name = ALIASES[key.toLowerCase()];
     const value = name ? vars[name] : undefined;
     return value === undefined ? match : String(value);

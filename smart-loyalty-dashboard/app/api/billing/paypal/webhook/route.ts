@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       await applySubscription(await getSubscription(resource.billing_agreement_id));
     } else if (event.event_type === "BILLING.SUBSCRIPTION.PAYMENT.FAILED" && resource.id) {
       const sub = await getSubscription(resource.id);
-      if (sub.custom_id) await markPaymentFailed(sub.custom_id);
+      if (sub.custom_id) await markPaymentFailed(sub.custom_id, sub.id);
     } else if (SUBSCRIPTION_EVENTS.has(event.event_type) && resource.id) {
       await applySubscription(await getSubscription(resource.id));
     }

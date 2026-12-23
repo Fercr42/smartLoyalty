@@ -74,7 +74,6 @@ export default function BusinessForm() {
         language,
         brandColor,
         bgColor,
-        owner: user.email,
       };
       if (logoData) {
         data.logoData = logoData;
@@ -202,7 +201,7 @@ export default function BusinessForm() {
         </span>
       </div>
 
-      <button disabled={saving} className="bg-green-600 text-white p-2 rounded disabled:opacity-50">
+      <button disabled={saving} className="bg-green-700 text-white p-2 rounded disabled:opacity-50">
         {saving ? m.common.saving : m.common.save}
       </button>
       {message && <p className={`text-sm ${message.ok ? "text-green-700" : "text-red-600"}`}>{message.text}</p>}

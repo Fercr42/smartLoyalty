@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../../../firebase/admin";
 import { requireAdmin } from "../../../../lib/admin-auth";
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Falta configurar el correo de salida (RESEND_API_KEY)." }, { status: 503 });
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const ticketId = String(body.ticketId ?? "");
   const message = String(body.message ?? "").trim().slice(0, 4000);
   if (!/^[A-Za-z0-9]{1,40}$/.test(ticketId)) return Response.json({ error: "Mensaje inválido" }, { status: 400 });

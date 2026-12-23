@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { adminAuth } from "../../../firebase/admin";
 import { saveOwnerDevice } from "../../../lib/owner-push";
 
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return Response.json({ error: "Sesión inválida" }, { status: 401 });
   }
-  const { token, platform } = await req.json().catch(() => ({}));
+  const { token, platform } = await readBody(req);
   if (typeof token !== "string" || !/^[\w:-]{20,4096}$/.test(token)) return Response.json({ error: "Datos inválidos" }, { status: 400 });
   await saveOwnerDevice(uid, token, platform === "ios" ? "ios" : "android");
   return Response.json({ ok: true });

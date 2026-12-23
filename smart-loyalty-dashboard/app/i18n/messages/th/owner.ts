@@ -44,6 +44,7 @@ export const signup: Messages["signup"] = {
   phone: "WhatsApp หรือ LINE",
   city: "เมืองและประเทศ",
   cityPlaceholder: "กรุงเทพฯ ประเทศไทย",
+  withEmail: "ใช้อีเมลและรหัสผ่าน",
   creating: "กำลังสร้างบัญชี...",
   start: "เริ่มทดลองใช้ {days} วัน",
   failed: "ลงทะเบียนไม่สำเร็จ",
@@ -58,8 +59,8 @@ export const panel: Messages["panel"] = {
     mensajes: { label: "ข้อความ", description: "ส่งหรือตั้งเวลาโปรโมชัน เวลาเปิด-ปิด และกิจกรรม" },
     resultados: { label: "ผลลัพธ์", description: "เกิดอะไรขึ้นหลังแต่ละข้อความ: การเปิดอ่าน คูปอง และลูกค้าที่กลับมา" },
     automatizaciones: { label: "อัตโนมัติ", description: "ข้อความที่ส่งเองในเวลาที่เหมาะสม" },
-    tarjeta: { label: "บัตร", description: "ดีไซน์บัตรของคุณและสิ่งที่แสดงใน Google Wallet" },
-    recompensas: { label: "รางวัล", description: "รางวัลจากคะแนน เครื่องสแกนของพนักงาน และรีวิว" },
+    tarjeta: { label: "บัตร", description: "ดีไซน์บัตรของคุณและสิ่งที่แสดงใน Google Wallet และ Apple Wallet" },
+    recompensas: { label: "รางวัล", description: "รางวัล เครื่องสแกนของพนักงาน และรีวิว" },
     negocio: { label: "ร้านของฉัน", description: "ชื่อ ประเภท ภาษา โลโก้ สี และคิวอาร์โค้ดของคุณ" },
     clientes: { label: "ลูกค้า", description: "ใครมีบัตรของคุณบ้าง: ชื่อ คะแนน จำนวนครั้งที่มา และช่องทางติดต่อ" },
     plan: { label: "แพ็กเกจ", description: "การสมัครสมาชิก Smart Loyalty ของคุณ" },
@@ -69,7 +70,7 @@ export const panel: Messages["panel"] = {
   finishLead: "กรอกข้อมูลร้านเพื่อเริ่มทดลองใช้ฟรี",
   finishCta: "ลงทะเบียนให้เสร็จ",
   cardDesign: "ดีไซน์บัตร",
-  walletData: "ข้อมูลและปุ่มใน Google Wallet",
+  walletData: "ข้อมูลและปุ่มใน Google Wallet และ Apple Wallet",
   businessData: "ข้อมูลร้าน",
   qrTitle: "คิวอาร์โค้ดของคุณ",
 };
@@ -90,7 +91,7 @@ export const business: Messages["business"] = {
   description: "คำอธิบาย (ร้านของคุณมีอะไรบ้าง)",
   type: "ประเภทธุรกิจ",
   language: "ภาษาของข้อความอัตโนมัติ",
-  languageHint: "วันเกิด “ใกล้ได้รางวัล” คำขอรีวิว และข้อความใน Google Wallet",
+  languageHint: "วันเกิด “ใกล้ได้รางวัล” คำขอรีวิว และข้อความใน Google Wallet และ Apple Wallet",
   logo: "โลโก้",
   changeLogo: "เปลี่ยนโลโก้",
   uploadLogo: "อัปโหลดโลโก้",
@@ -104,7 +105,7 @@ export const business: Messages["business"] = {
 };
 
 export const qr: Messages["qr"] = {
-  hint: "ลูกค้าสแกนเพื่อเข้าร่วม สะสมคะแนน และรับโปรโมชันของคุณ",
+  hint: "ลูกค้าสแกนเพื่อเข้าร่วม สะสมในบัตร และรับโปรโมชันของคุณ",
   download: "ดาวน์โหลด PNG",
   fileName: "smart-loyalty-qr.png",
 };

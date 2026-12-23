@@ -69,7 +69,7 @@ export default function DemoPage() {
               </li>
             ))}
           </ul>
-          <p className="text-sm text-[#6b7580]">{f(t.orWrite, { email: CONTACT_EMAIL })}</p>
+          <p className="text-sm text-[#5c6670]">{f(t.orWrite, { email: CONTACT_EMAIL })}</p>
           <Link href="/registro" className="text-sm font-semibold text-[#0e7c66] hover:underline">
             {f(t.tryInstead, { days: TRIAL_DAYS })}
           </Link>
@@ -86,23 +86,23 @@ export default function DemoPage() {
         ) : (
           <form onSubmit={submit} className="bg-white border border-[#e6ece9] rounded-2xl p-6 flex flex-col gap-3">
             <div className="grid sm:grid-cols-2 gap-3">
-              <label htmlFor="demo-name" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="demo-name" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.name}
                 <input id="demo-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" required className={field} />
               </label>
-              <label htmlFor="demo-business" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="demo-business" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.business}
                 <input id="demo-business" value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={80} className={field} />
               </label>
-              <label htmlFor="demo-phone" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="demo-phone" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.phone}
                 <input id="demo-phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} inputMode="tel" autoComplete="tel" className={field} />
               </label>
-              <label htmlFor="demo-email" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="demo-email" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.email}
                 <input id="demo-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} autoComplete="email" className={field} />
               </label>
-              <label htmlFor="demo-kind" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="demo-kind" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.kind}
                 <select id="demo-kind" value={kind} onChange={(e) => setKind(e.target.value)} className={field}>
                   <option value="">—</option>
@@ -113,12 +113,12 @@ export default function DemoPage() {
                   ))}
                 </select>
               </label>
-              <label htmlFor="demo-when" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="demo-when" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.when}
                 <input id="demo-when" value={when} onChange={(e) => setWhen(e.target.value)} maxLength={120} placeholder={t.whenHint} className={field} />
               </label>
             </div>
-            <label htmlFor="demo-message" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+            <label htmlFor="demo-message" className="flex flex-col gap-1 text-xs text-[#5c6670]">
               {t.message}
               <textarea id="demo-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} className={field} />
             </label>

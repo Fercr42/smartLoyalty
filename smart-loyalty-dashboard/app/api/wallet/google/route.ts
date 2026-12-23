@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../../firebase/admin";
 import { googleWalletSaveUrl, walletIssuerId, type WalletCompany } from "../../../lib/google-wallet";
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (!walletIssuerId()) {
     return Response.json({ error: "Google Wallet aún no está configurado" }, { status: 503 });
   }
-  const { companyId, memberId } = await req.json();
+  const { companyId, memberId } = await readBody(req);
   if (!COMPANY_ID.test(companyId ?? "") || !MEMBER_ID.test(memberId ?? "")) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
   }

@@ -18,7 +18,9 @@ const MIN_PASSWORD = 8;
 export default function Auth() {
   const { m } = useI18n();
   const t = m.auth;
-  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
+  const [mode, setMode] = useState<"signIn" | "signUp">(() =>
+    typeof window !== "undefined" && window.location.hash === "#crear" ? "signUp" : "signIn" // desde /registro
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

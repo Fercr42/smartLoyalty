@@ -17,7 +17,7 @@ export const stats: Messages["stats"] = {
   sales: "Recorded sales",
   salesNote: "{count} purchases with an amount",
   ticket: "Average ticket",
-  pointsGiven: "Points given",
+  given: { stamps: "Stamps given", points: "Points given", cashback: "Balance given" },
   distinct: "{count} different customers",
   returning: "Returning customers",
   returningNote: "out of {count} who came",

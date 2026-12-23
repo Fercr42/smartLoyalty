@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import type { Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "../../firebase/admin";
+import { cleanLoyalty } from "../../lib/loyalty-mode";
 import { resolveCompanyId } from "../../lib/api-company";
 
 export const runtime = "nodejs";
@@ -15,7 +16,8 @@ export async function GET(req: NextRequest) {
   if (companyId instanceof Response) return companyId;
 
   const companyRef = adminDb().collection("companies").doc(companyId);
-  const [members, subscribers] = await Promise.all([
+  const [company, members, subscribers] = await Promise.all([
+    companyRef.get(),
     companyRef.collection("walletMembers").get(),
     companyRef.collection("subscribers").select("memberId").get(),
   ]);
@@ -40,5 +42,5 @@ export async function GET(req: NextRequest) {
     })
     .sort((a, b) => (b.lastVisit ?? b.since ?? 0) - (a.lastVisit ?? a.since ?? 0));
 
-  return Response.json({ total: list.length, members: list.slice(0, MAX) });
+  return Response.json({ loyalty: cleanLoyalty(company.data()?.loyalty), total: list.length, members: list.slice(0, MAX) });
 }

@@ -267,7 +267,7 @@ export default function CardDesigner() {
           </label>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={save} disabled={saving || uploading} className="bg-green-600 text-white px-5 py-2 rounded disabled:opacity-50">
+            <button onClick={save} disabled={saving || uploading} className="bg-green-700 text-white px-5 py-2 rounded disabled:opacity-50">
               {saving ? m.common.saving : t.save}
             </button>
             {notice && <p className={`text-sm ${notice.ok ? "text-green-700" : "text-red-600"}`}>{notice.text}</p>}

@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { adminAuth, adminDb } from "../../../firebase/admin";
 import { hashPin } from "../../../lib/staff-auth";
 
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Sesión inválida" }, { status: 401 });
   }
 
-  const { pin } = await req.json().catch(() => ({}));
+  const { pin } = await readBody(req);
   if (!/^\d{4,8}$/.test(pin ?? "")) {
     return Response.json({ error: "El PIN debe tener de 4 a 8 números" }, { status: 400 });
   }

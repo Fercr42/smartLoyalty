@@ -11,6 +11,8 @@ export const pass = {
   promotions: "Promociones",
   member: "Cliente frecuente",
   membership: "Membresía",
+  // Cantidad con su unidad según cómo premia el negocio (ver balanceText).
+  amounts: { stampOne: "{n} sello", stampMany: "{n} sellos", pointOne: "{n} punto", pointMany: "{n} puntos" },
   stampOne: "{count} punto",
   stampMany: "{count} puntos",
   rewardReady: "Premio listo: {reward}",

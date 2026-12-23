@@ -30,7 +30,7 @@ export default function LegalPage({
       <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12 flex flex-col gap-8">
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-balance">{doc.title}</h1>
-          <p className="text-sm text-[#6b7580]">{legal.updated}</p>
+          <p className="text-sm text-[#5c6670]">{legal.updated}</p>
           <p className="text-[#4b5560]">{doc.intro}</p>
         </div>
 
@@ -45,7 +45,7 @@ export default function LegalPage({
           </section>
         ))}
 
-        <footer className="border-t border-[#e6ece9] pt-6 flex flex-col gap-1 text-sm text-[#6b7580]">
+        <footer className="border-t border-[#e6ece9] pt-6 flex flex-col gap-1 text-sm text-[#5c6670]">
           <p>{legal.company}</p>
           <p>{fmt(legal.contact, vars)}</p>
           <div className="flex flex-wrap gap-4 mt-2">

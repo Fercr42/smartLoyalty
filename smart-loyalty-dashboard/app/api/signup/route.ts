@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "../../firebase/admin";
 import { isLocale } from "../../i18n/config";
+import { contactRef } from "../../lib/owner-contact";
 import { cleanBusinessType } from "../../lib/business-types";
 import { TRIAL_DAYS } from "../../lib/plan";
 
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Sesión inválida" }, { status: 401 });
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const name = clip(body.name, 60);
   const ownerName = clip(body.ownerName, 60);
   const phone = clip(body.phone, 30);
@@ -52,9 +54,6 @@ export async function POST(req: NextRequest) {
       companyRef,
       {
         name: snap.data()?.name || name,
-        owner: email ?? null,
-        ownerName,
-        phone,
         city,
         businessType: cleanBusinessType(body.businessType),
         language: isLocale(body.language) ? body.language : "es",
@@ -64,6 +63,8 @@ export async function POST(req: NextRequest) {
       },
       { merge: true }
     );
+    // Aparte, porque la ficha del negocio es pública (la necesita la página del QR).
+    tx.set(contactRef(companyRef), { email: email ?? "", ownerName, phone }, { merge: true });
     return { existing: false };
   });
 

@@ -96,9 +96,17 @@ export default function RegistroPage() {
         {loading || (user && !ready) ? (
           <p className="text-sm text-[#4b5560]">{m.common.loading}</p>
         ) : !user ? (
-          <button onClick={login} className="w-full border border-[#cfd8d4] rounded-xl py-3 font-semibold hover:bg-[#f4f7f5]">
-            {m.common.continueWithGoogle}
-          </button>
+          <>
+            <button onClick={login} className="w-full border border-[#cfd8d4] rounded-xl py-3 font-semibold hover:bg-[#f4f7f5]">
+              {m.common.continueWithGoogle}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.assign("/panel#crear")} // eslint-disable-line @next/next/no-location-assign-relative-destination -- carga completa: así el panel ya ve #crear
+              className="w-full border border-[#cfd8d4] rounded-xl py-3 font-semibold hover:bg-[#f4f7f5]">
+              {t.withEmail}
+            </button>
+          </>
         ) : (
           <form onSubmit={submit} className="flex flex-col gap-3">
             <p className="text-sm text-[#4b5560]">

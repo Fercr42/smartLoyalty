@@ -22,7 +22,7 @@ export default function CompanyQR() {
 
   return (
     <div className="text-center mt-6 flex flex-col items-center gap-2">
-      <QRCodeCanvas id="company-qr" value={joinUrl} size={220} marginSize={2} />
+      <QRCodeCanvas id="company-qr" aria-label={m.panel.qrTitle} value={joinUrl} size={220} marginSize={2} />
       <p className="text-sm text-gray-500">{m.qr.hint}</p>
       <a href={joinUrl} target="_blank" className="text-xs text-blue-600 break-all">
         {joinUrl}

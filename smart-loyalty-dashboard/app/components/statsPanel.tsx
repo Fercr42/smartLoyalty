@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../i18n/client";
-import { cleanLoyalty } from "../lib/loyalty-mode";
+import { cleanLoyalty, formatBalance } from "../lib/loyalty-mode";
 
 type Stats = {
   days: number;
@@ -128,7 +128,7 @@ export default function StatsPanel({ companyId }: { companyId?: string }) {
       value: summary.salesCount ? `${loyalty.currency}${Math.round(summary.sales / summary.salesCount).toLocaleString(dateLocale)}` : "—",
       note: t.inDays,
     },
-    { label: t.pointsGiven, value: summary.points.toLocaleString(dateLocale), note: t.inDays },
+    { label: t.given[loyalty.mode], value: formatBalance(summary.points, loyalty, dateLocale.slice(0, 2)), note: t.inDays },
     { label: t.redeems, value: summary.redeems, note: t.inDays },
     { label: t.coupons, value: summary.coupons, note: t.inDays },
     { label: t.devices, value: stats.devices, note: t.devicesNote },

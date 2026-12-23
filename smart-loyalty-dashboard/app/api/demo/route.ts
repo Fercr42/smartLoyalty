@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../firebase/admin";
 import { adminEmails, sendEmail } from "../../lib/email";
@@ -12,7 +13,7 @@ const clip = (value: unknown, max: number) => String(value ?? "").trim().slice(0
 
 // Solicitudes de demo desde /demo. Se guardan y se avisan por correo al equipo.
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const name = cleanName(body.name).slice(0, 80);
   const phone = clip(body.phone, 40);
   const email = clip(body.email, 120).toLowerCase();

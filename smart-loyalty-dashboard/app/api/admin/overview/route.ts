@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "../../../firebase/admin";
 import { requireAdmin } from "../../../lib/admin-auth";
+import { ownerContacts } from "../../../lib/owner-contact";
 import { ANNUAL_MONTHS, isTier, PLANS, planState } from "../../../lib/plan";
 
 const LEGACY_PRICE_USD = 100; // precio único anterior a los tres planes
@@ -20,6 +21,8 @@ export async function GET(req: NextRequest) {
   const since = Timestamp.fromMillis(Date.now() - 30 * DAY);
   const companies = await db.collection("companies").get();
 
+  const contacts = await ownerContacts(companies.docs);
+
   const rows = await Promise.all(
     companies.docs
       .filter((d) => !d.id.startsWith("zz")) // restaurantes de prueba automáticos
@@ -35,9 +38,9 @@ export async function GET(req: NextRequest) {
         return {
           id: d.id,
           name: data.name ?? "(sin nombre)",
-          ownerName: data.ownerName ?? "",
-          ownerEmail: data.owner ?? "",
-          phone: data.phone ?? "",
+          ownerName: contacts.get(d.id)?.ownerName ?? "",
+          ownerEmail: contacts.get(d.id)?.email ?? "",
+          phone: contacts.get(d.id)?.phone ?? "",
           city: data.city ?? "",
           createdAt: data.createdAt?.toMillis?.() ?? null,
           plan: {

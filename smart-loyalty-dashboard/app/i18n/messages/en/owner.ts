@@ -44,6 +44,7 @@ export const signup: Messages["signup"] = {
   phone: "WhatsApp",
   city: "City and country",
   cityPlaceholder: "Bangkok, Thailand",
+  withEmail: "Continue with email and password",
   creating: "Creating your account...",
   start: "Start {days}-day trial",
   failed: "Couldn't complete sign-up",
@@ -58,8 +59,8 @@ export const panel: Messages["panel"] = {
     mensajes: { label: "Messages", description: "Send or schedule promotions, opening hours and events." },
     resultados: { label: "Results", description: "What happened after each message: opens, coupons and customers who came back." },
     automatizaciones: { label: "Automations", description: "Messages that send themselves at the right moment." },
-    tarjeta: { label: "Card", description: "Your card design and what it shows in Google Wallet." },
-    recompensas: { label: "Rewards", description: "Point rewards, staff scanner and reviews." },
+    tarjeta: { label: "Card", description: "Your card design and what it shows in Google Wallet and Apple Wallet." },
+    recompensas: { label: "Rewards", description: "Rewards, staff scanner and reviews." },
     negocio: { label: "My business", description: "Name, type, language, logo, colors and your QR code." },
     clientes: { label: "Customers", description: "Who has your card: name, points, visits and contact." },
     plan: { label: "Plan", description: "Your Smart Loyalty subscription." },
@@ -69,7 +70,7 @@ export const panel: Messages["panel"] = {
   finishLead: "Fill in your business details to start your free trial.",
   finishCta: "Complete sign-up",
   cardDesign: "Card design",
-  walletData: "Google Wallet details and buttons",
+  walletData: "Google Wallet and Apple Wallet details and buttons",
   businessData: "Business details",
   qrTitle: "Your QR code",
 };
@@ -90,7 +91,7 @@ export const business: Messages["business"] = {
   description: "Description (what you offer)",
   type: "Type of business",
   language: "Language of automatic messages",
-  languageHint: "Birthday, “Almost there”, review request and Google Wallet texts.",
+  languageHint: "Birthday, “Almost there”, review request and Google Wallet and Apple Wallet texts.",
   logo: "Logo",
   changeLogo: "Change logo",
   uploadLogo: "Upload logo",
@@ -104,7 +105,7 @@ export const business: Messages["business"] = {
 };
 
 export const qr: Messages["qr"] = {
-  hint: "Customers scan it to join, collect points and get your promotions",
+  hint: "Customers scan it to join, add to their card and get your promotions",
   download: "Download PNG",
   fileName: "smart-loyalty-qr.png",
 };

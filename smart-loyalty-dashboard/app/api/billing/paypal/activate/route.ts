@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../../lib/body";
 import { adminAuth } from "../../../../firebase/admin";
 import { applySubscription, BillingMismatch, getSubscription } from "../../../../lib/paypal";
 
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Sesión inválida" }, { status: 401 });
   }
 
-  const { subscriptionId } = await req.json().catch(() => ({}));
+  const { subscriptionId } = await readBody(req);
   if (typeof subscriptionId !== "string" || !/^I-[A-Z0-9]{6,}$/.test(subscriptionId)) {
     return Response.json({ error: "Suscripción inválida" }, { status: 400 });
   }

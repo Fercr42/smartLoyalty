@@ -26,7 +26,7 @@ export const legal: Messages["legal"] = {
         p: [
           "When you scan the QR and accept notifications we store: the identifier your phone's browser provides to receive notifications, a card code, your points, visits, redeemed rewards and used coupons.",
           "If you choose to protect your card, we store your email address. If you allow it, that email is shared with the business.",
-          "If you enter it, we store your name. The business sees it in its dashboard and scanner, and it appears on your Google Wallet card.",
+          "If you enter it, we store your name. The business sees it in its dashboard and scanner, and it appears on your Google Wallet or Apple Wallet card.",
           "If you enter it, we store the day and month of your birthday (not the year) for the birthday gift.",
           "If you answer the survey, we store your 1-to-5 rating and your comment.",
           "We do not ask for or store your full name, address, ID number or payment details.",
@@ -53,7 +53,8 @@ export const legal: Messages["legal"] = {
         h: "Who we share it with",
         p: [
           "Google (Firebase and Firebase Cloud Messaging): stores the data and delivers the notifications.",
-          "Google Wallet: only if you save your card there; it receives the business name, your card code and your points.",
+          "Google Wallet: only if you save your card there; it receives the business name, your name if you entered it, your card code and your points.",
+          "Apple Wallet: only if you save your card there. Our provider WalletWallet creates and updates it, and receives that same data and the business's promotions.",
           "Google Gemini: when the owner uses the artificial intelligence, their promotion texts, business statistics and survey comments are sent (without customer emails or identifiers) to draft suggestions and summaries.",
           "PayPal: to charge the business's subscription.",
           "Vercel: serves the website.",
@@ -73,7 +74,7 @@ export const legal: Messages["legal"] = {
         p: [
           "You can ask to see, correct or delete your data by writing to {email}, or by asking the business where you use the card.",
           "You can stop notifications at any time: turn them off in your browser or phone settings for that site.",
-          "You can remove the card from Google Wallet in the Wallet app itself.",
+          "You can remove the card from Google Wallet or Apple Wallet in the Wallet app itself.",
         ],
       },
       {

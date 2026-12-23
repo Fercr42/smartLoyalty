@@ -17,7 +17,7 @@ export const stats = {
   sales: "Ventas registradas",
   salesNote: "{count} compras con monto",
   ticket: "Ticket promedio",
-  pointsGiven: "Puntos otorgados",
+  given: { stamps: "Sellos otorgados", points: "Puntos otorgados", cashback: "Saldo otorgado" },
   distinct: "{count} clientes distintos",
   returning: "Clientes que regresaron",
   returningNote: "de {count} que vinieron",

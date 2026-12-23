@@ -10,6 +10,8 @@ export const pass: Messages["pass"] = {
   promotions: "โปรโมชัน",
   member: "ลูกค้าประจำ",
   membership: "สมาชิก",
+  // Cantidad con su unidad según cómo premia el negocio (ver balanceText).
+  amounts: { stampOne: "{n} ดวง", stampMany: "{n} ดวง", pointOne: "{n} คะแนน", pointMany: "{n} คะแนน" },
   stampOne: "{count} คะแนน",
   stampMany: "{count} คะแนน",
   rewardReady: "รับรางวัลได้แล้ว: {reward}",

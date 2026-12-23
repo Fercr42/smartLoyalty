@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../firebase/admin";
 import { companyLocale, fmt } from "../../i18n/config";
@@ -13,7 +14,7 @@ const MEMBER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 // Encuesta después de la visita: guarda la calificación (1 a 5) y el comentario.
 // Solo con 4 o 5 estrellas se invita a dejar la reseña en Google; las opiniones bajas quedan para el dueño.
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const rating = Math.round(Number(body.rating));
   const comment = typeof body.comment === "string" ? body.comment.trim().slice(0, 500) : "";
   if (!COMPANY_ID.test(body.companyId ?? "")) return Response.json({ error: "Restaurante inválido" }, { status: 400 });

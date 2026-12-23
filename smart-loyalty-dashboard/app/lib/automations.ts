@@ -12,6 +12,7 @@ import { createMemberCoupon } from "./coupons";
 import { applePassSaved } from "./apple-wallet-updates";
 import { walletCardSaved } from "./google-wallet";
 import { planState, type Plan } from "./plan";
+import { balanceText, cleanLoyalty } from "./loyalty-mode";
 import { cleanRewards } from "./rewards";
 import { scheduleNotification, sendNotification } from "./send-notification";
 import { isLeapYear, localParts, validTimezone } from "./time";
@@ -52,7 +53,7 @@ export async function maybeNotifyNearReward(
   if (!reward) return;
   try {
     if (!(await canReach(companyRef, memberId))) return;
-    const vars = { reward: reward.title, business: company.name ?? "", points: reward.stamps - stamps };
+    const vars = { reward: reward.title, business: company.name ?? "", points: reward.stamps - stamps, pointsText: balanceText(reward.stamps - stamps, cleanLoyalty(company.loyalty), messages[companyLocale(company)].pass.amounts, companyLocale(company)) };
     await scheduleNotification(
       company.id,
       {

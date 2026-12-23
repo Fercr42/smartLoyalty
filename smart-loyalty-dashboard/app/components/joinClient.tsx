@@ -449,7 +449,7 @@ export default function JoinClient({
             />
           )}
           <div className="bg-white p-2 rounded-xl border">
-            <QRCodeSVG value={memberCard.memberId} size={160} />
+            <QRCodeSVG title={t.cardTitle} value={memberCard.memberId} size={160} />
           </div>
           <p className="font-mono text-sm text-gray-500">#{memberCard.code}</p>
           <p className="text-3xl font-bold tabular-nums" style={{ color: brand }}>

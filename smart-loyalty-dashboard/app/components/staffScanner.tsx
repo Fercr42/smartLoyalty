@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 import { DEFAULT_BRAND, safeColor, textOn } from "../lib/colors";
 import { formatDay } from "../lib/format";
-import { cleanLoyalty, earnedFor, formatBalance, needsSale, type LoyaltyConfig } from "../lib/loyalty-mode";
+import { balanceText, cleanLoyalty, earnedFor, formatBalance, needsSale, type LoyaltyConfig } from "../lib/loyalty-mode";
 import { nextRewardText, type Reward } from "../lib/rewards";
 import { useI18n } from "../i18n/client";
 import { haptic, hasNativeScanner, nativeScan } from "../lib/native";
@@ -184,7 +184,7 @@ export default function StaffScanner({ companyId }: { companyId: string }) {
     }
     haptic("MEDIUM");
     setMember((m) => m && { ...m, stamps: data.stamps, totalVisits: m.totalVisits + 1 });
-    setNotice({ ok: true, text: f(t.stampOk, { count: formatBalance(added, loyalty, locale), total: formatBalance(data.stamps, loyalty, locale) }) });
+    setNotice({ ok: true, text: f(t.stampOk, { count: amount(added), total: amount(data.stamps) }) });
   };
 
   const cashout = async () => {
@@ -202,7 +202,7 @@ export default function StaffScanner({ companyId }: { companyId: string }) {
   };
 
   const redeem = async (reward: Reward) => {
-    if (!member || !confirm(f(t.confirmRedeem, { reward: reward.title, count: reward.stamps }))) return;
+    if (!member || !confirm(f(t.confirmRedeem, { reward: reward.title, count: amount(reward.stamps) }))) return;
     setBusy(true);
     setNotice(null);
     const { ok, data } = await call({ action: "redeem", memberId: member.memberId, rewardId: reward.id });
@@ -212,7 +212,7 @@ export default function StaffScanner({ companyId }: { companyId: string }) {
       return;
     }
     setMember((m) => m && { ...m, stamps: data.stamps });
-    setNotice({ ok: true, text: f(t.redeemOk, { reward: reward.title, count: formatBalance(data.stamps, loyalty, locale) }) });
+    setNotice({ ok: true, text: f(t.redeemOk, { reward: reward.title, count: amount(data.stamps) }) });
   };
 
   const applyCoupon = async (coupon: Coupon) => {
@@ -230,6 +230,7 @@ export default function StaffScanner({ companyId }: { companyId: string }) {
   const brand = safeColor(company?.brandColor, DEFAULT_BRAND);
   const rewards = company?.rewards ?? [];
   const loyalty: LoyaltyConfig = cleanLoyalty(company?.loyalty);
+  const amount = (n: number) => balanceText(n, loyalty, m.pass.amounts, locale);
   const added = earnedFor(Number(sale), loyalty);
   const pideMonto = needsSale(loyalty.mode);
   const unidad = m.pass.unit[loyalty.mode];
@@ -317,7 +318,7 @@ export default function StaffScanner({ companyId }: { companyId: string }) {
                   />
                 </span>
                 <span className="text-xs text-gray-500 tabular-nums">
-                  {f(t.willAdd, { points: `${formatBalance(added, loyalty, locale)} ${unidad.toLowerCase()}` })}
+                  {f(t.willAdd, { points: amount(added) })}
                 </span>
               </label>
             )}
@@ -348,7 +349,7 @@ export default function StaffScanner({ companyId }: { companyId: string }) {
                     <li key={r.id} className="flex items-center justify-between gap-3 border rounded-lg p-3">
                       <span className="min-w-0">
                         <b className="text-gray-900">{r.title}</b>
-                        <span className="block text-xs text-gray-500">{formatBalance(r.stamps, loyalty, locale)} {unidad.toLowerCase()}</span>
+                        <span className="block text-xs text-gray-500">{amount(r.stamps)}</span>
                       </span>
                       <button
                         disabled={busy || member.stamps < r.stamps}

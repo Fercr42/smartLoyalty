@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { adminDb } from "../../../firebase/admin";
 import { requireAdmin } from "../../../lib/admin-auth";
 import { sendEmail } from "../../../lib/email";
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const admin = await requireAdmin(req);
   if (admin instanceof Response) return admin;
-  const { id, action, note } = await req.json().catch(() => ({}));
+  const { id, action, note } = await readBody(req);
   if (typeof id !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(id)) return Response.json({ error: "Pago inválido" }, { status: 400 });
 
   if (action === "approve") {

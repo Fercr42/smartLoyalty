@@ -1,12 +1,14 @@
 import { after } from "next/server";
 import { adminDb } from "../firebase/admin";
 import { runAutomations } from "./automations";
+import { moveOwnerContacts } from "./owner-contact";
 import { runDueJobs } from "./send-notification";
 import { cleanupSubscribers } from "./subscriber-cleanup";
 
 // Todo lo que corre "solo": envíos programados, automatizaciones y limpieza de suscriptores.
 export async function runCron(origin: string) {
   const results = await runDueJobs(origin);
+  await moveOwnerContacts().catch((e) => console.error("Contactos de dueños", e));
   const automations = await runAutomations(origin);
   const cleanup = await cleanupSubscribers().catch((e) => {
     console.error("Limpieza de suscriptores", e);

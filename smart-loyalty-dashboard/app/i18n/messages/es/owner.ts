@@ -44,6 +44,7 @@ export const signup = {
   phone: "WhatsApp",
   city: "Ciudad y país",
   cityPlaceholder: "San José, Costa Rica",
+  withEmail: "Continuar con correo y contraseña",
   creating: "Creando tu cuenta...",
   start: "Empezar prueba de {days} días",
   failed: "No se pudo completar el registro",
@@ -58,10 +59,10 @@ export const panel = {
     mensajes: { label: "Mensajes", description: "Envía o programa promociones, horarios y eventos." },
     resultados: { label: "Resultados", description: "Qué pasó después de cada mensaje: aperturas, cupones y clientes que volvieron." },
     automatizaciones: { label: "Automatizaciones", description: "Mensajes que se envían solos en el momento justo." },
-    tarjeta: { label: "Tarjeta", description: "El diseño de tu tarjeta y lo que muestra en Google Wallet." },
-    recompensas: { label: "Recompensas", description: "Premios por puntos, escáner de empleados y reseñas." },
+    tarjeta: { label: "Tarjeta", description: "El diseño de tu tarjeta y lo que muestra en Google Wallet y Apple Wallet." },
+    recompensas: { label: "Recompensas", description: "Premios, escáner de empleados y reseñas." },
     negocio: { label: "Mi negocio", description: "Nombre, tipo, idioma, logo, colores y tu código QR." },
-    clientes: { label: "Clientes", description: "Quiénes tienen tu tarjeta: nombre, puntos, visitas y contacto." },
+    clientes: { label: "Clientes", description: "Quiénes tienen tu tarjeta: nombre, saldo, visitas y contacto." },
     plan: { label: "Plan", description: "Tu suscripción a Smart Loyalty." },
   },
   sectionsLabel: "Secciones del panel",
@@ -69,7 +70,7 @@ export const panel = {
   finishLead: "Completa los datos de tu negocio para empezar tu prueba gratis.",
   finishCta: "Completar registro",
   cardDesign: "Diseño de la tarjeta",
-  walletData: "Datos y botones en Google Wallet",
+  walletData: "Datos y botones en Google Wallet y Apple Wallet",
   businessData: "Datos del negocio",
   qrTitle: "Tu código QR",
 };
@@ -90,7 +91,7 @@ export const business = {
   description: "Descripción (qué ofreces)",
   type: "Tipo de negocio",
   language: "Idioma de los mensajes automáticos",
-  languageHint: "Cumpleaños, “ya casi”, pedido de reseña y textos de Google Wallet.",
+  languageHint: "Cumpleaños, “ya casi”, pedido de reseña y textos de Google Wallet y Apple Wallet.",
   logo: "Logo",
   changeLogo: "Cambiar logo",
   uploadLogo: "Subir logo",
@@ -104,7 +105,7 @@ export const business = {
 };
 
 export const qr = {
-  hint: "Tus clientes lo escanean para unirse, juntar puntos y recibir tus promociones",
+  hint: "Tus clientes lo escanean para unirse, sumar en su tarjeta y recibir tus promociones",
   download: "Descargar PNG",
   fileName: "qr-smart-loyalty.png",
 };

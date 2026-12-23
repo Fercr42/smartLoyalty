@@ -17,7 +17,7 @@ export const stats: Messages["stats"] = {
   sales: "ยอดขายที่บันทึก",
   salesNote: "{count} รายการที่ระบุยอด",
   ticket: "ยอดเฉลี่ยต่อบิล",
-  pointsGiven: "คะแนนที่แจก",
+  given: { stamps: "ดวงตราที่ให้", points: "คะแนนที่ให้", cashback: "เงินคืนที่ให้" },
   distinct: "ลูกค้า {count} คน",
   returning: "ลูกค้าที่กลับมา",
   returningNote: "จาก {count} คนที่มา",

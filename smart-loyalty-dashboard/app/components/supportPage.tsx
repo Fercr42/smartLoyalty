@@ -71,7 +71,7 @@ export default function SupportPage() {
                   className="w-full text-left flex items-center justify-between gap-3 p-4 font-semibold hover:bg-[#f7faf9]"
                 >
                   {item.q}
-                  <span aria-hidden className="text-[#6b7580] text-lg leading-none">{open === i ? "−" : "+"}</span>
+                  <span aria-hidden className="text-[#5c6670] text-lg leading-none">{open === i ? "−" : "+"}</span>
                 </button>
                 {open === i && <p className="px-4 pb-4 -mt-1 text-[#4b5560]">{item.a}</p>}
               </li>
@@ -100,11 +100,11 @@ export default function SupportPage() {
             <form onSubmit={submit} className="flex flex-col gap-3 border border-[#e6ece9] rounded-xl p-5">
               <p className="text-sm text-[#4b5560]">{t.formLead}</p>
               <div className="grid sm:grid-cols-2 gap-3">
-                <label htmlFor="support-name" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+                <label htmlFor="support-name" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                   {t.name}
                   <input id="support-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" className={field} />
                 </label>
-                <label htmlFor="support-email" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+                <label htmlFor="support-email" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                   {t.email}
                   <input
                     id="support-email"
@@ -118,11 +118,11 @@ export default function SupportPage() {
                   />
                 </label>
               </div>
-              <label htmlFor="support-business" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="support-business" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.business}
                 <input id="support-business" value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={80} className={field} />
               </label>
-              <label htmlFor="support-message" className="flex flex-col gap-1 text-xs text-[#6b7580]">
+              <label htmlFor="support-message" className="flex flex-col gap-1 text-xs text-[#5c6670]">
                 {t.message}
                 <textarea
                   id="support-message"
@@ -142,12 +142,12 @@ export default function SupportPage() {
                 {status === "sending" ? t.sending : t.send}
               </button>
               {error && <p className="text-sm text-red-600">{error}</p>}
-              <p className="text-xs text-[#6b7580]">{f(t.otherWays, { email: CONTACT_EMAIL })}</p>
+              <p className="text-xs text-[#5c6670]">{f(t.otherWays, { email: CONTACT_EMAIL })}</p>
             </form>
           )}
         </section>
 
-        <div className="flex flex-wrap gap-4 text-sm text-[#6b7580]">
+        <div className="flex flex-wrap gap-4 text-sm text-[#5c6670]">
           <Link href="/" className="hover:text-[#111418]">
             {t.backHome}
           </Link>

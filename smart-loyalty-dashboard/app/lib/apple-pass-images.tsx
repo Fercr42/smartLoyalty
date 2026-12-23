@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import type { WalletCompany } from "./google-wallet";
 import { passColors, stripSource, type PassImages } from "./apple-wallet";
 import { cleanDesign } from "./card-design";
+import { remoteImage } from "./remote-image";
 import { StampDots, stampProgress } from "./stamp-dots";
 
 // Imágenes del pase de Apple Wallet. Apple solo acepta PNG y tamaños fijos (@1x, @2x, @3x),
@@ -20,29 +21,22 @@ async function png(element: React.ReactElement, width: number, height: number) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-// Una imagen remota se puede dibujar solo si responde; si no, se usa el respaldo.
-async function reachable(url: string) {
-  if (!url.startsWith("https://") && !url.startsWith("http://")) return false;
-  try {
-    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(8000) });
-    return res.ok && (res.headers.get("content-type") ?? "").startsWith("image/");
-  } catch {
-    return false;
-  }
-}
-
 // stripUrl: franja a usar en lugar de la normal ("" = sin franja). La usa Passcreator, que tiene una sola
 // franja para todos los clientes y por eso no puede llevar los puntos dibujados.
 export async function renderPassImages(company: WalletCompany, origin: string, stamps: number, stripUrl?: string): Promise<PassImages> {
   const colors = passColors(company);
-  const logoUrl = absolute(company.logoUrl, origin);
-  const wideLogo = absolute(company.walletCard?.wideLogoUrl, origin);
   // Con sellos, la franja los lleva dibujados uno por uno sobre el fondo o la foto del negocio.
   const dots = stripUrl === undefined ? stampProgress(company.loyalty, stamps) : null;
   const design = colors.drawn ? cleanDesign(company.cardDesign, company.brandColor) : null;
   const photoUrl = design ? (design.bgType === "image" ? design.bgImageUrl : "") : (company.walletCard?.heroUrl ?? "");
-  const strip = dots ? absolute(photoUrl, origin) : (stripUrl ?? stripSource(company, origin, stamps));
-  const [hasLogo, hasWide, hasStrip] = await Promise.all([reachable(logoUrl), reachable(wideLogo), reachable(strip)]);
+  const stripFrom = dots ? absolute(photoUrl, origin) : (stripUrl ?? stripSource(company, origin, stamps));
+  // Se descargan una sola vez (se dibujan en varios tamaños). "" = no hay o no cargó.
+  const [logoUrl, wideLogo, strip] = await Promise.all([
+    remoteImage(absolute(company.logoUrl, origin)),
+    remoteImage(absolute(company.walletCard?.wideLogoUrl, origin)),
+    remoteImage(stripFrom),
+  ]);
+  const [hasLogo, hasWide, hasStrip] = [Boolean(logoUrl), Boolean(wideLogo), Boolean(strip)];
   const initial = (company.name ?? "").trim().charAt(0).toUpperCase() || "★";
   const images: PassImages = {};
 

@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { adminAuth, adminDb } from "../../../firebase/admin";
 import { LinkConflict, linkMember } from "../../../lib/member-link";
 
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "No se pudo verificar tu correo. Vuelve a pedir el enlace." }, { status: 401 });
   }
 
-  const { companyId, memberId, shareEmail } = await req.json().catch(() => ({}));
+  const { companyId, memberId, shareEmail } = await readBody(req);
   if (!COMPANY_ID.test(companyId ?? "") || !MEMBER_ID.test(memberId ?? "")) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
   }

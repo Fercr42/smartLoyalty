@@ -6,8 +6,9 @@ service cloud.firestore {
     }
 
     // Datos públicos del restaurante (la página del QR los necesita). Solo el dueño edita.
+    // Se puede abrir la ficha de un negocio con su id, pero no pedir la lista de todos.
     match /companies/{companyId} {
-      allow read: if true;
+      allow get: if true;
       // El plan (prueba gratis / activo) solo lo escribe el servidor.
       allow create: if isOwner(companyId) && !('plan' in request.resource.data);
       allow update: if isOwner(companyId)

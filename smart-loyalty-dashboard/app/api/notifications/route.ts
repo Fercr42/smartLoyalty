@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../lib/body";
 import { adminAuth, adminDb } from "../../firebase/admin";
 import { publicOrigin } from "../../lib/origin";
 import { PLAN_EXPIRED_MESSAGE, planState, UPGRADE_MESSAGE } from "../../lib/plan";
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const input = parseNotificationInput(await req.json());
+    const input = parseNotificationInput(await readBody(req));
     const companyRef = adminDb().collection("companies").doc(uid);
     const company = await companyRef.get();
     if (!company.exists) return bad("Primero registra tu empresa");

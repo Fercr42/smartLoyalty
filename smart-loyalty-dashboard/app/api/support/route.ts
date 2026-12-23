@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../firebase/admin";
 import { adminEmails, sendEmail } from "../../lib/email";
@@ -11,7 +12,7 @@ const MAX_PER_HOUR = 5;
 
 // Mensajes de soporte que escriben los dueños desde /soporte. Se leen en el panel de administrador.
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const email = String(body.email ?? "").trim().toLowerCase().slice(0, 120);
   const message = String(body.message ?? "").trim().slice(0, 4000);
   if (!EMAIL.test(email)) return Response.json({ error: "Ese correo no parece válido." }, { status: 400 });

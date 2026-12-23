@@ -96,7 +96,7 @@ export default function AppLauncher() {
               <span className="text-lg font-bold text-gray-900">{t.staff}</span>
               <span className="text-sm text-gray-600">{t.staffHint}</span>
             </button>
-            <p className="text-xs text-gray-500 text-center">{t.noAccount}</p>
+            <p className="text-xs text-gray-600 text-center">{t.noAccount}</p>
           </>
         ) : (
           <>

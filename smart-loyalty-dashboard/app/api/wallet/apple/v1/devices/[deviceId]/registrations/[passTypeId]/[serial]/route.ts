@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../../../../../../../lib/body";
 import { appleConfig } from "../../../../../../../../../lib/apple-wallet";
 import { checkPassAuth, DEVICE_ID, PUSH_TOKEN, registerDevice, unregisterDevice } from "../../../../../../../../../lib/apple-wallet-updates";
 
@@ -23,7 +24,7 @@ async function check(req: NextRequest, params: Params["params"]) {
 export async function POST(req: NextRequest, { params }: Params) {
   const checked = await check(req, params);
   if (checked.error) return checked.error;
-  const { pushToken } = await req.json().catch(() => ({}));
+  const { pushToken } = await readBody(req);
   if (!PUSH_TOKEN.test(pushToken ?? "")) return new Response(null, { status: 400 });
   const created = await registerDevice(checked.deviceId, checked.serial, pushToken);
   if (created === null) return new Response(null, { status: 404 });

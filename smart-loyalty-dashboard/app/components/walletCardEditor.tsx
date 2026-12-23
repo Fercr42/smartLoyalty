@@ -412,7 +412,7 @@ export default function WalletCardEditor() {
           )}
         </fieldset>
 
-        <button disabled={saving} className="bg-green-600 text-white p-2 rounded disabled:opacity-50">
+        <button disabled={saving} className="bg-green-700 text-white p-2 rounded disabled:opacity-50">
           {saving ? t.saving : t.save}
         </button>
         {message && (
@@ -431,7 +431,7 @@ export default function WalletCardEditor() {
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
-                className={`px-3 py-1 rounded-full transition-colors ${view === v ? "bg-white shadow text-gray-900" : "text-gray-500"}`}
+                className={`px-3 py-1 rounded-full transition-colors ${view === v ? "bg-white shadow text-gray-900" : "text-gray-700"}`}
               >
                 {v === "google" ? "Google Wallet" : "Apple Wallet"}
               </button>
@@ -483,7 +483,7 @@ export default function WalletCardEditor() {
           </div>
           <div className="flex justify-center pb-5">
             <div className="bg-white p-2.5 rounded-xl">
-              <QRCodeSVG value="smart-loyalty-vista-previa" size={110} />
+              <QRCodeSVG title="QR" value="smart-loyalty-vista-previa" size={110} />
             </div>
           </div>
           {heroPreview && (
@@ -590,7 +590,7 @@ function ApplePassPreview({
       </div>
       <div className="flex flex-col items-center gap-1 pt-4 pb-4">
         <div className="bg-white p-2 rounded-lg">
-          <QRCodeSVG value="smart-loyalty-vista-previa" size={96} />
+          <QRCodeSVG title="QR" value="smart-loyalty-vista-previa" size={96} />
         </div>
         <p className="text-[10px]" style={{ opacity: 0.8 }}>{codeLabel}</p>
       </div>

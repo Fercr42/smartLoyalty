@@ -39,7 +39,7 @@ const EXACT: Table = {
   "Este cupón ya venció.": ["This coupon has expired.", "คูปองนี้หมดอายุแล้ว"],
   "Este cupón es para otro cliente.": ["This coupon belongs to another customer.", "คูปองนี้เป็นของลูกค้าคนอื่น"],
   "Este cliente ya usó este cupón.": ["This customer already used this coupon.", "ลูกค้าคนนี้ใช้คูปองนี้แล้ว"],
-  "A esta tarjeta ya se le sumaron puntos hace menos de 1 minuto.": ["This card got points less than 1 minute ago.", "บัตรนี้เพิ่งได้แต้มไปเมื่อไม่ถึง 1 นาทีที่แล้ว"],
+  "A esta tarjeta ya se le sumó hace menos de 1 minuto.": ["This card was already added to less than 1 minute ago.", "บัตรนี้เพิ่งได้รับการสะสมไปเมื่อไม่ถึง 1 นาทีที่แล้ว"],
   "Ya nos dejaste tu opinión hoy. ¡Gracias!": ["You already left feedback today. Thanks!", "วันนี้คุณให้ความคิดเห็นแล้ว ขอบคุณ!"],
   "Este negocio no usa cashback.": ["This business doesn't use cashback.", "ร้านนี้ไม่ได้ใช้เงินคืน"],
   "Esta tarjeta no tiene saldo.": ["This card has no balance.", "บัตรนี้ไม่มียอดคงเหลือ"],

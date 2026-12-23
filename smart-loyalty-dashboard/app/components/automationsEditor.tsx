@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useAuth } from "../contexts/AuthContext";
+import { balanceText, cleanLoyalty } from "../lib/loyalty-mode";
 import { useI18n } from "../i18n/client";
 import {
   automationDefaults,
@@ -18,10 +19,11 @@ type Notice = { ok: boolean; text: string } | null;
 
 export default function AutomationsEditor() {
   const { user } = useAuth();
-  const { m, f } = useI18n();
+  const { m, f, locale } = useI18n();
   const t = m.automations;
   const [settings, setSettings] = useState<Automations>(() => automationDefaults(t.defaults));
   const [companyName, setCompanyName] = useState("");
+  const [loyalty, setLoyalty] = useState(() => cleanLoyalty(null));
   const [firstReward, setFirstReward] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
@@ -33,6 +35,7 @@ export default function AutomationsEditor() {
         const data = snap.data() ?? {};
         setSettings(cleanAutomations(data.automations, t.defaults));
         setCompanyName(data.name ?? "");
+        setLoyalty(cleanLoyalty(snap.data()?.loyalty));
         setFirstReward(cleanRewards(data.loyalty?.rewards)[0]?.title ?? "");
       })
       .catch(console.error);
@@ -67,7 +70,12 @@ export default function AutomationsEditor() {
     }
   };
 
-  const vars = { business: companyName || t.fallbackBusiness, reward: firstReward || t.fallbackReward };
+  const vars = {
+    business: companyName || t.fallbackBusiness,
+    reward: firstReward || t.fallbackReward,
+    points: 2,
+    pointsText: balanceText(2, loyalty, m.pass.amounts, locale), // ejemplo en la vista previa
+  };
   const { nearReward, birthday, winback } = settings;
 
   return (
@@ -143,7 +151,7 @@ export default function AutomationsEditor() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button disabled={saving} className="bg-green-600 text-white px-5 py-2 rounded disabled:opacity-50">
+        <button disabled={saving} className="bg-green-700 text-white px-5 py-2 rounded disabled:opacity-50">
           {saving ? m.common.saving : t.save}
         </button>
         {notice && <p className={`text-sm ${notice.ok ? "text-green-700" : "text-red-600"}`}>{notice.text}</p>}
@@ -185,7 +193,7 @@ function AutomationCard({
       </label>
       {children}
       <div className="rounded-lg bg-gray-100 p-3 text-left">
-        <p className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{m.automations.preview}</p>
+        <p className="text-[11px] uppercase tracking-wide text-gray-600 mb-1">{m.automations.preview}</p>
         <p className="font-semibold text-gray-900 text-sm">{preview.title}</p>
         <p className="text-sm text-gray-700">{preview.body}</p>
         {preview.coupon ? (

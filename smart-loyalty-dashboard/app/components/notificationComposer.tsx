@@ -534,7 +534,7 @@ export default function NotificationComposer() {
                     {campaignAudience(m.labels, n.kind, n.audience ?? "all")}
                     {n.couponId ? t.withCoupon : ""}
                     {" · "}
-                    <a href={`/promo/${user.uid}/${n.id}`} target="_blank" className="text-blue-600">
+                    <a href={`/promo/${user.uid}/${n.id}`} target="_blank" className="text-blue-600 underline">
                       {t.viewPage}
                     </a>
                   </p>

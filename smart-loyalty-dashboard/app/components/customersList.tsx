@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { cleanLoyalty, formatBalance } from "../lib/loyalty-mode";
 import { useI18n } from "../i18n/client";
 import { formatPoints } from "../lib/rewards";
 
@@ -25,6 +26,7 @@ export default function CustomersList({ companyId }: { companyId?: string }) {
   const { m, f, locale, dateLocale, te } = useI18n();
   const t = m.customers;
   const [customers, setCustomers] = useState<Customer[] | null>(null);
+  const [loyalty, setLoyalty] = useState(() => cleanLoyalty(null));
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -37,6 +39,7 @@ export default function CustomersList({ companyId }: { companyId?: string }) {
       const data = await res.json();
       if (!res.ok) throw new Error(te(data.error) ?? t.loadError);
       setCustomers(data.members);
+      setLoyalty(cleanLoyalty(data.loyalty));
       setTotal(data.total);
       setError("");
     } catch (e) {
@@ -88,7 +91,7 @@ export default function CustomersList({ companyId }: { companyId?: string }) {
         <>
           <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_5rem_4.5rem_6.5rem] gap-3 px-3 text-xs font-medium text-gray-500">
             <span>{t.name}</span>
-            <span className="text-right">{t.points}</span>
+            <span className="text-right">{m.pass.unit[loyalty.mode]}</span>
             <span className="text-right">{t.visits}</span>
             <span className="text-right">{t.lastVisit}</span>
           </div>
@@ -99,8 +102,8 @@ export default function CustomersList({ companyId }: { companyId?: string }) {
                 className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_5rem_4.5rem_6.5rem] gap-x-3 gap-y-1 p-3 text-sm items-baseline"
               >
                 <div className="min-w-0">
-                  <p className={`font-semibold truncate ${c.name ? "text-gray-900" : "text-gray-400 italic font-normal"}`}>
-                    {c.name || t.noName} <span className="font-mono text-xs font-normal not-italic text-gray-400">#{c.code}</span>
+                  <p className={`font-semibold truncate ${c.name ? "text-gray-900" : "text-gray-600 italic font-normal"}`}>
+                    {c.name || t.noName} <span className="font-mono text-xs font-normal not-italic text-gray-500">#{c.code}</span>
                   </p>
                   <p className="text-xs text-gray-500 flex flex-wrap gap-x-2 gap-y-0.5">
                     {c.email && <span className="truncate max-w-full">{c.email}</span>}
@@ -110,8 +113,8 @@ export default function CustomersList({ companyId }: { companyId?: string }) {
                   </p>
                 </div>
                 <span className="text-right font-semibold tabular-nums text-gray-900">
-                  {formatPoints(c.points, locale)}
-                  <span className="sm:hidden font-normal text-xs text-gray-500"> {t.points.toLowerCase()}</span>
+                  {formatBalance(c.points, loyalty, locale)}
+                  <span className="sm:hidden font-normal text-xs text-gray-500"> {m.pass.unit[loyalty.mode].toLowerCase()}</span>
                 </span>
                 <span className="text-xs text-gray-500 sm:text-sm sm:text-right tabular-nums">
                   <span className="sm:hidden">{t.visits}: </span>

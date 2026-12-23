@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "../../../firebase/admin";
 import { adminEmails, sendEmail } from "../../../lib/email";
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
   const config = sinpeConfig();
   if (!config) return bad("El pago por SINPE Móvil aún no está disponible.", 503);
 
-  const { tier, period, receipt } = await req.json().catch(() => ({}));
+  const { tier, period, receipt } = await readBody(req);
   if (!isTier(tier) || !isPeriod(period)) return bad("Elige un plan válido.");
   const cleanReceipt = String(receipt ?? "").trim();
   if (!RECEIPT.test(cleanReceipt)) return bad("Escribe el número de comprobante del SINPE.");

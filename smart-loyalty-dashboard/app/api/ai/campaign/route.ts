@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { Timestamp } from "firebase-admin/firestore";
 import { aiErrorResponse, aiOwner, askAi, returnAiCredit, takeAiCredit } from "../../../lib/ai";
 import { companyLocale } from "../../../i18n/config";
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
   if (owner instanceof Response) return owner;
   const { companyRef, company } = owner;
 
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const goal = typeof body.goal === "string" ? body.goal.trim().slice(0, 400) : "";
   if (goal.length < 5) return Response.json({ error: "Cuéntale a la IA qué quieres lograr." }, { status: 400 });
   if (!(await takeAiCredit(companyRef))) {

@@ -101,7 +101,7 @@ const es = {
     rewardFree: "Café gratis",
     rewardCash: "5% de vuelta",
     showCode: "Muestra este código en caja",
-    foot: "Se actualiza sola en Google Wallet",
+    foot: "Se actualiza sola en Google Wallet y Apple Wallet",
   },
 
   // Cara de la tarjeta 3D (se dibuja en un canvas).
@@ -157,7 +157,7 @@ const es = {
     taglines: { esencial: "Para empezar con un local", pro: "Todo para que vuelvan más", multi: "Para 2 o 3 locales" },
     features: {
       esencial: [
-        "Tarjeta en Google Wallet (Apple Wallet, próximamente)",
+        "Tarjeta en Google Wallet y Apple Wallet",
         "Escáner con PIN para tus empleados",
         "4 campañas de notificaciones al mes",
         "Aviso automático “ya casi lo logras”",
@@ -300,7 +300,7 @@ const en: NvCopy = {
     rewardFree: "Free coffee",
     rewardCash: "5% back",
     showCode: "Show this code at the counter",
-    foot: "Updates on its own in Google Wallet",
+    foot: "Updates on its own in Google Wallet and Apple Wallet",
   },
 
   card: {
@@ -355,7 +355,7 @@ const en: NvCopy = {
     taglines: { esencial: "To start with one location", pro: "Everything to bring them back", multi: "For 2 or 3 locations" },
     features: {
       esencial: [
-        "Card in Google Wallet (Apple Wallet coming soon)",
+        "Card in Google Wallet and Apple Wallet",
         "Staff scanner with PIN",
         "4 notification campaigns a month",
         "Automatic “almost there” message",
@@ -491,7 +491,7 @@ const th: NvCopy = {
     rewardFree: "กาแฟฟรี",
     rewardCash: "คืน 5%",
     showCode: "แสดงโค้ดนี้ที่เคาน์เตอร์",
-    foot: "อัปเดตเองใน Google Wallet",
+    foot: "อัปเดตเองใน Google Wallet และ Apple Wallet",
   },
 
   card: {
@@ -545,7 +545,7 @@ const th: NvCopy = {
     taglines: { esencial: "สำหรับเริ่มต้นหนึ่งสาขา", pro: "ครบทุกอย่างให้ลูกค้ากลับมา", multi: "สำหรับ 2 หรือ 3 สาขา" },
     features: {
       esencial: [
-        "บัตรใน Google Wallet (Apple Wallet เร็ว ๆ นี้)",
+        "บัตรใน Google Wallet และ Apple Wallet",
         "เครื่องสแกนของพนักงานพร้อม PIN",
         "แคมเปญแจ้งเตือน 4 ครั้งต่อเดือน",
         "ข้อความอัตโนมัติ “ใกล้ได้รางวัลแล้ว”",

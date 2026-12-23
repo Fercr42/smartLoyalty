@@ -26,7 +26,7 @@ export const legal = {
         p: [
           "Cuando escaneas el QR y aceptas las notificaciones guardamos: el identificador que el navegador de tu celular entrega para recibir notificaciones, un código de tarjeta, tus puntos, visitas, premios canjeados y cupones usados.",
           "Si decides proteger tu tarjeta, guardamos tu correo electrónico. Si lo autorizas, ese correo se comparte con el negocio.",
-          "Si lo escribes, guardamos tu nombre. El negocio lo ve en su panel y en su escáner, y aparece en tu tarjeta de Google Wallet.",
+          "Si lo escribes, guardamos tu nombre. El negocio lo ve en su panel y en su escáner, y aparece en tu tarjeta de Google Wallet o Apple Wallet.",
           "Si lo escribes, guardamos el día y el mes de tu cumpleaños (no el año) para el regalo de cumpleaños.",
           "Si respondes la encuesta, guardamos tu calificación de 1 a 5 y tu comentario.",
           "No pedimos ni guardamos tu nombre completo, tu dirección, tu cédula ni datos de pago.",
@@ -53,7 +53,8 @@ export const legal = {
         h: "Con quién los compartimos",
         p: [
           "Google (Firebase y Firebase Cloud Messaging): guarda los datos y entrega las notificaciones.",
-          "Google Wallet: solo si guardas la tarjeta ahí; recibe el nombre del negocio, tu código de tarjeta y tus puntos.",
+          "Google Wallet: solo si guardas la tarjeta ahí; recibe el nombre del negocio, tu nombre si lo escribiste, tu código de tarjeta y tus puntos.",
+          "Apple Wallet: solo si guardas la tarjeta ahí. La crea y la actualiza nuestro proveedor WalletWallet, que recibe esos mismos datos y las promociones del negocio.",
           "Google Gemini: cuando el dueño usa la inteligencia artificial, se envían los textos de sus promociones, las estadísticas del negocio y los comentarios de la encuesta (sin correos ni identificadores de clientes) para redactar propuestas y resúmenes.",
           "PayPal: para cobrar la suscripción del negocio.",
           "Vercel: entrega el sitio web.",
@@ -73,7 +74,7 @@ export const legal = {
         p: [
           "Puedes pedir ver, corregir o borrar tus datos escribiendo a {email}, o pedírselo al negocio donde usas la tarjeta.",
           "Puedes dejar de recibir notificaciones cuando quieras: desactívalas en los ajustes del navegador o del celular para ese sitio.",
-          "Puedes quitar la tarjeta de Google Wallet desde la misma aplicación.",
+          "Puedes quitar la tarjeta de Google Wallet o Apple Wallet desde la misma aplicación.",
         ],
       },
       {

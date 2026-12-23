@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { adminDb } from "../../../firebase/admin";
 import { requireAdmin } from "../../../lib/admin-auth";
 import { isTier, planState } from "../../../lib/plan";
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
   const admin = await requireAdmin(req);
   if (admin instanceof Response) return admin;
 
-  const { companyId, action, tier: rawTier } = await req.json().catch(() => ({}));
+  const { companyId, action, tier: rawTier } = await readBody(req);
   const tier = isTier(rawTier) ? rawTier : "pro";
   if (typeof companyId !== "string" || !/^[A-Za-z0-9]{10,64}$/.test(companyId)) {
     return Response.json({ error: "Restaurante inválido" }, { status: 400 });

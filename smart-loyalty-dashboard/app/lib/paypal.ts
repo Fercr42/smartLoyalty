@@ -102,6 +102,9 @@ export async function applySubscription(sub: PaypalSubscription, expectedCompany
 
   const ref = adminDb().collection("companies").doc(companyId);
   const current = (await ref.get()).data()?.plan ?? {};
+  // Aviso de una suscripción vieja (canceló y volvió a pagar con otra, o por SINPE): no toca el plan vigente.
+  const paying = sub.status === "ACTIVE" || sub.status === "APPROVED";
+  if (!paying && current.status === "active" && current.subscriptionId !== sub.id) return current;
   const nextBilling = sub.billing_info?.next_billing_time ? Date.parse(sub.billing_info.next_billing_time) : 0;
   const base = { provider: "paypal", tier, period: "month", subscriptionId: sub.id, updatedAt: Date.now() };
 
@@ -122,6 +125,8 @@ export async function applySubscription(sub: PaypalSubscription, expectedCompany
   return plan;
 }
 
-export async function markPaymentFailed(companyId: string) {
-  await adminDb().collection("companies").doc(companyId).update({ "plan.paymentFailed": true });
+export async function markPaymentFailed(companyId: string, subscriptionId: string) {
+  const ref = adminDb().collection("companies").doc(companyId);
+  // Solo si es la suscripción vigente.
+  if ((await ref.get()).data()?.plan?.subscriptionId === subscriptionId) await ref.update({ "plan.paymentFailed": true });
 }

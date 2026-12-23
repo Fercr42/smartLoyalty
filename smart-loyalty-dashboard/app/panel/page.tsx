@@ -55,6 +55,7 @@ export default function Panel() {
   }, [user]);
   const { m } = useI18n();
   const [plan, setPlan] = useState<PlanState | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [companyName, setCompanyName] = useState("");
   const [tab, setTab] = useState<TabId>(tabFromHash);
 
@@ -65,7 +66,7 @@ export default function Panel() {
         setPlan(planState(snap.data()?.plan));
         setCompanyName(snap.data()?.name ?? "");
       })
-      .catch(() => setPlan(planState(null)));
+      .catch(() => setLoadError(true)); // sin conexión: no confundirlo con una cuenta sin registrar
   }, [user]);
 
   // Enlaces como "Activar plan" (#plan) también cambian de sección.
@@ -84,6 +85,17 @@ export default function Panel() {
   const handleLogout = async () => {
     await signOut(auth);
   };
+
+  if (user && loadError && !plan) {
+    return (
+      <div className="pn-rail flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
+        <p className="text-white">{m.common.networkError}</p>
+        <button onClick={() => window.location.reload()} className="rounded-xl bg-white px-5 py-2.5 font-semibold text-[#07201b]">
+          {m.common.refresh}
+        </button>
+      </div>
+    );
+  }
 
   if (loading || (user && !plan)) {
     return (

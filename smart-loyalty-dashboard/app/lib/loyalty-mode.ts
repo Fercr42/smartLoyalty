@@ -57,3 +57,12 @@ export function formatBalance(value: number, loyalty: LoyaltyConfig, locale = "e
 // Compatibilidad: antes solo existían puntos.
 export const pointsFor = (sale: number, rule: PointsRule) =>
   earnedFor(sale, { mode: "points", rule, percent: DEFAULT_PERCENT, currency: "$" });
+
+// "1 sello", "3 sellos", "250 puntos" o "₡500", según cómo premia el negocio. t = m.pass.amounts.
+export type AmountLabels = { stampOne: string; stampMany: string; pointOne: string; pointMany: string };
+export function balanceText(value: number, loyalty: LoyaltyConfig, t: AmountLabels, locale = "es") {
+  const number = formatBalance(value, loyalty, locale);
+  if (loyalty.mode === "cashback") return number;
+  const label = loyalty.mode === "stamps" ? (value === 1 ? t.stampOne : t.stampMany) : value === 1 ? t.pointOne : t.pointMany;
+  return label.replace("{n}", number);
+}

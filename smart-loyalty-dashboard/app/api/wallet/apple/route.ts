@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { NextRequest } from "next/server";
+import { readBody } from "../../../lib/body";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../../firebase/admin";
 import { appleConfig, appleProvider } from "../../../lib/apple-wallet";
@@ -29,7 +30,7 @@ function linkSignature(companyId: string, memberId: string, expires: number) {
 export async function POST(req: NextRequest) {
   const provider = appleProvider();
   if (!provider) return Response.json({ error: "Apple Wallet aún no está configurado" }, { status: 503 });
-  const { companyId, memberId } = await req.json().catch(() => ({}));
+  const { companyId, memberId } = await readBody(req);
   if (!COMPANY_ID.test(companyId ?? "") || !MEMBER_ID.test(memberId ?? "")) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
   }

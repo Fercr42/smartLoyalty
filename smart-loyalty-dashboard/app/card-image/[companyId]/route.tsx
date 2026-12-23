@@ -4,6 +4,7 @@ import { adminDb } from "../../firebase/admin";
 import { CARD_FONTS, cleanDesign, type CardDesign, type CardSize } from "../../lib/card-design";
 import { cleanLoyalty, formatBalance, type LoyaltyConfig } from "../../lib/loyalty-mode";
 import { cleanRewards, type Reward } from "../../lib/rewards";
+import { remoteImage } from "../../lib/remote-image";
 import { StampDots, stampProgress } from "../../lib/stamp-dots";
 import { companyLocale, fmt } from "../../i18n/config";
 import { messages, type Messages } from "../../i18n/messages";
@@ -148,7 +149,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
     design.bgType === "gradient"
       ? { backgroundImage: `linear-gradient(${design.bgAngle}deg, ${design.bgColor}, ${design.bgColor2})` }
       : { backgroundColor: design.bgColor };
-  const photo = design.bgType === "image" && design.bgImageUrl ? abs(design.bgImageUrl) : "";
+  const [photo, logo] = await Promise.all([
+    design.bgType === "image" && design.bgImageUrl ? remoteImage(abs(design.bgImageUrl)) : "",
+    company.logoUrl && variant !== "strip" ? remoteImage(abs(company.logoUrl)) : "",
+  ]);
   // Franja de Apple Wallet: el pase ya muestra logo, nombre y saldo; aquí va solo el fondo de la marca.
   if (variant === "strip") {
     const strip = new ImageResponse(
@@ -169,7 +173,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
     return strip;
   }
 
-  const logo = company.logoUrl ? abs(company.logoUrl) : "";
   const pad = px(variant === "card" ? 48 : 30);
   const areaWidth = width - pad * 2;
 
@@ -187,7 +190,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
         padding: pad,
         position: "relative",
         color: design.textColor,
-        fontFamily: hasBodyFont ? "Body" : undefined,
+        ...(hasBodyFont ? { fontFamily: "Body" } : {}), // sin fuente no se manda la clave: Satori falla con undefined
         ...background,
       }}
     >
@@ -207,7 +210,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
               <img src={logo} alt="" width={logoPx} height={logoPx} style={{ borderRadius: logoPx * 0.22, objectFit: "cover" }} />
             ) : null}
             <div style={{ display: "flex", flexDirection: "column", maxWidth: areaWidth - logoPx - px(40) }}>
-              <div style={{ fontFamily: hasTitleFont ? "Title" : undefined, fontSize: titlePx, lineHeight: 1.05 }}>{company.name}</div>
+              <div style={{ ...(hasTitleFont ? { fontFamily: "Title" } : {}), fontSize: titlePx, lineHeight: 1.05 }}>{company.name}</div>
               <div style={{ fontSize: px(26), opacity: 0.8, marginTop: px(6) }}>{company.header}</div>
             </div>
           </div>
@@ -218,7 +221,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logo} alt="" width={logoPx} height={logoPx} style={{ borderRadius: logoPx * 0.22, objectFit: "cover" }} />
           ) : null}
-          <div style={{ fontFamily: hasTitleFont ? "Title" : undefined, fontSize: titlePx, lineHeight: 1.05 }}>{company.name}</div>
+          <div style={{ ...(hasTitleFont ? { fontFamily: "Title" } : {}), fontSize: titlePx, lineHeight: 1.05 }}>{company.name}</div>
         </div>
       )}
 
@@ -234,7 +237,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", alignSelf: "center", gap: px(variant === "card" ? 16 : 10) }}>
         <div
           style={{
-            fontFamily: hasTitleFont ? "Title" : undefined,
+            ...(hasTitleFont ? { fontFamily: "Title" } : {}),
             fontSize: px(variant === "card" ? 150 : 92),
             lineHeight: 1,
             color: design.accentColor,
@@ -255,7 +258,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ comp
     </div>
   );
 
-  const response = new ImageResponse(image, { width, height, fonts });
+  const response = new ImageResponse(image, { width, height, ...(fonts.length ? { fonts } : {}) });
   response.headers.set(
     "Cache-Control",
     // La vista previa depende solo de lo que va en la dirección, así que se puede guardar un rato.
