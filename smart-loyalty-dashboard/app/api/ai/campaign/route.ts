@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { Timestamp } from "firebase-admin/firestore";
-import { aiErrorResponse, aiOwner, askAi, takeAiCredit } from "../../../lib/ai";
+import { aiErrorResponse, aiOwner, askAi, returnAiCredit, takeAiCredit } from "../../../lib/ai";
 import { companyLocale } from "../../../i18n/config";
 import { messages } from "../../../i18n/messages";
 import { cleanBusinessType } from "../../../lib/business-types";
@@ -89,6 +89,7 @@ export async function POST(req: NextRequest) {
     );
     return Response.json({ drafts: cleanDrafts(ideas.drafts, now.local) });
   } catch (e) {
+    await returnAiCredit(companyRef);
     return aiErrorResponse(e);
   }
 }

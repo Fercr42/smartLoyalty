@@ -40,6 +40,16 @@ describe("Promoción en la tarjeta de iPhone", () => {
     expect(body.featuredActions?.[0]).toMatchObject({ type: "viewOffersRewards", url });
   });
 
+  it("mandar dos veces la misma promoción cuenta como texto nuevo (si no, el iPhone no avisa)", () => {
+    const send = (at: number) =>
+      walletwalletBody({ ...company, appleWalletPromo: { title: "2x1", body: "Hoy", at, url } }, member, { stamps: 1 }, "https://smartloyalty.app").backFields[0];
+    const [first, again, later] = [send(1_797_984_112_000), send(1_797_984_174_000), send(1_797_984_112_000)];
+    expect(again.value).not.toBe(first.value);
+    expect(later.value).toBe(first.value); // sumar puntos después no repite el aviso
+    expect(first.value.replace(/[\u200b\u200c]/g, "")).toBe("2x1\nHoy");
+    expect(first.changeMessage).toBe("%@");
+  });
+
   it("sin promoción, el botón abre la página del negocio", () => {
     const body = walletwalletBody(company, member, { stamps: 1 }, "https://smartloyalty.app");
     expect(body.featuredActions?.[0].url).toBe("https://smartloyalty.app/join/abcDEF1234567890");

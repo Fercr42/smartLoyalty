@@ -38,3 +38,16 @@ export function kickCron(origin: string) {
     }
   });
 }
+
+// Envíos que tocan en pocos minutos (la reseña después de la compra): la misma función espera y los manda a tiempo,
+// sin depender del cron externo. La ruta que lo usa necesita maxDuration = 300. Si falla, el envío sigue
+// programado y sale con el cron. Dos ejecuciones a la vez no lo mandan doble (runDueJobs aparta cada envío).
+const MAX_WAIT_MS = 4 * 60_000;
+export function sendWhenDue(origin: string, sendAt: number) {
+  const wait = sendAt - Date.now() + 2_000;
+  if (wait > MAX_WAIT_MS) return;
+  after(async () => {
+    await new Promise((resolve) => setTimeout(resolve, Math.max(wait, 0)));
+    await runDueJobs(origin).catch((e) => console.error("Envío a tiempo", e));
+  });
+}
