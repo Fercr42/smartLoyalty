@@ -1,7 +1,7 @@
 import { adminDb } from "../firebase/admin";
 import { companyLocale } from "../i18n/config";
 import { messages } from "../i18n/messages";
-import { logoTextFor, passColors, passJson, type AppleCompany, type AppleMember, type PassImages } from "./apple-wallet";
+import { logoTextFor, passColors, passJson, reviewPending, type AppleCompany, type AppleMember, type PassImages } from "./apple-wallet";
 import { renderPassImages } from "./apple-pass-images";
 import { passcreatorStrip } from "./passcreator";
 import { validLocation } from "./location";
@@ -106,7 +106,10 @@ export function walletwalletBody(
   // Con logo se manda un espacio duro: WalletWallet rechaza el pase sin texto, y así no se ve nada de más.
   const logoText =
     json.logoText ?? (primary.length ? undefined : withImages.logo ? BLANK : (logoTextFor(name, false) ?? clip(name, 24)));
-  const offers = back.find((f) => f.key === "promo_link")?.value ?? back.find((f) => f.key === "promos")?.value;
+  // Tocar el aviso siempre abre la tarjeta (regla de Apple). Si fue por una reseña, el botón lleva a calificar.
+  const offers =
+    (reviewPending(company, member) ? back.find((f) => f.key === "review")?.value : undefined) ??
+    back.find((f) => f.key === "promo_link")?.value ?? back.find((f) => f.key === "promos")?.value;
   // Hasta 10 campos atrás; el código de la tarjeta siempre queda.
   const backFields = [...back.filter((f) => f !== code).slice(0, code ? 9 : 10), ...(code ? [code] : [])];
 

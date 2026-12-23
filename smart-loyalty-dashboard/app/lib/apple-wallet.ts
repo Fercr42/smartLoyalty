@@ -76,8 +76,8 @@ export function validPassAuth(header: string | null, expected: string | undefine
   return given.length === wanted.length && timingSafeEqual(given, wanted);
 }
 
-export type AppleMember = { stamps?: number; name?: string; applePromo?: Promo };
-export type Promo = { title?: string; body?: string; at?: number; url?: string };
+export type AppleMember = { stamps?: number; name?: string; applePromo?: Promo; reviewAnsweredAt?: unknown };
+export type Promo = { title?: string; body?: string; at?: number; url?: string; review?: boolean };
 export type AppleCompany = WalletCompany & { appleWalletPromo?: Promo };
 
 const LINK = /^(https:\/\/|tel:|mailto:)\S+$/;
@@ -110,6 +110,10 @@ export function sendMark(at = 0) {
   return n.toString(2).padStart(10, "0").replace(/0/g, "\u200b").replace(/1/g, "\u200c");
 }
 export const promoText = (promo: Promo) => clip(`${promo.title}${promo.at ? sendMark(promo.at) : ""}\n${promo.body ?? ""}`, 500);
+
+// ¿Lo último que se le mandó fue pedirle una reseña y aún no responde? Entonces el botón de la tarjeta lleva a calificar.
+export const reviewPending = (company: AppleCompany, member: AppleMember) =>
+  Boolean(latestPromo(company, member)?.review) && !member.reviewAnsweredAt;
 
 // La promo más reciente: la del cliente (envío por grupo) o la de todos.
 function latestPromo(company: AppleCompany, member: AppleMember) {
@@ -178,7 +182,7 @@ export function passJson({
   const backFields = [
     // Al cambiar, el iPhone la muestra como notificación ("%@" = el texto nuevo).
     ...(promo
-      ? [{ key: "promo", label: p.latestPromo, value: promoText(promo), changeMessage: "%@" }]
+      ? [{ key: "promo", label: promo.review ? p.reviewRequest : p.latestPromo, value: promoText(promo), changeMessage: "%@" }]
       : []),
     // Tocar la notificación solo abre la tarjeta (así es Apple): el enlace a la promo va enseguida.
     ...(promo && /^https:\/\/\S{1,240}$/.test(promo.url ?? "") ? [link("promo_link", p.viewPromo, promo.url!)] : []),

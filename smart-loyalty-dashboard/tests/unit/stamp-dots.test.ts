@@ -50,6 +50,15 @@ describe("Promoción en la tarjeta de iPhone", () => {
     expect(first.changeMessage).toBe("%@");
   });
 
+  it("si lo último fue pedir reseña, el botón lleva a calificar hasta que responda", () => {
+    const ask = { ...company, reviews: { enabled: true } };
+    const applePromo = { title: "¿Cómo te fue?", body: "Califica", at: 5, review: true };
+    const tile = (extra: object) =>
+      walletwalletBody(ask, member, { stamps: 1, applePromo, ...extra }, "https://smartloyalty.app").featuredActions?.[0].url;
+    expect(tile({})).toContain("/encuesta/abcDEF1234567890?m=");
+    expect(tile({ reviewAnsweredAt: 9 })).toContain("/join/");
+  });
+
   it("sin promoción, el botón abre la página del negocio", () => {
     const body = walletwalletBody(company, member, { stamps: 1 }, "https://smartloyalty.app");
     expect(body.featuredActions?.[0].url).toBe("https://smartloyalty.app/join/abcDEF1234567890");
