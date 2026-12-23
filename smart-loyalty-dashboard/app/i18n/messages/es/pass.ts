@@ -27,6 +27,8 @@ export const pass = {
   ownerFeedbackNoComment: "Un cliente calificó su visita.",
   rateVisit: "⭐ Califica tu visita",
   reviewWalletHint: "Abre tu tarjeta y toca “⭐ Califica tu visita”.",
+  reviewAppleHint: "Abre tu tarjeta, toca ⋯ y luego “⭐ Califica tu visita”.",
+  reviewRequest: "⭐ Tu opinión",
   latestPromo: "Última promoción",
   viewPromo: "👉 Ver promoción",
   balanceChanged: "Ahora tienes %@",

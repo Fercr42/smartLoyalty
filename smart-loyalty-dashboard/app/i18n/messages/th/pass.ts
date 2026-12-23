@@ -26,6 +26,8 @@ export const pass: Messages["pass"] = {
   ownerFeedbackNoComment: "ลูกค้าให้คะแนนการมาใช้บริการ",
   rateVisit: "⭐ ให้คะแนนการมาใช้บริการ",
   reviewWalletHint: "เปิดบัตรของคุณแล้วแตะ “⭐ ให้คะแนนการมาใช้บริการ”",
+  reviewAppleHint: "เปิดบัตรของคุณ แตะ ⋯ แล้วแตะ “⭐ ให้คะแนนการมาใช้บริการ”",
+  reviewRequest: "⭐ ความคิดเห็นของคุณ",
   latestPromo: "โปรโมชันล่าสุด",
   viewPromo: "👉 ดูโปรโมชัน",
   balanceChanged: "ตอนนี้คุณมี %@",
