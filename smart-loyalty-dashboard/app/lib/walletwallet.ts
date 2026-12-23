@@ -247,6 +247,7 @@ export async function refreshWalletwalletPasses(companyId: string, memberIds: st
   };
 
   let changed = 0;
+  let notified = 0;
   let failed = 0;
   for (let i = 0; i < docs.length; i += 6) {
     await Promise.all(
@@ -258,6 +259,7 @@ export async function refreshWalletwalletPasses(companyId: string, memberIds: st
           const images = await imagesFor(loaded.data.stamps ?? 0);
           const res = await update(serial, (pro) => walletwalletBody(loaded.company, doc.id, loaded.data, origin, { images, pro }));
           if (!res.unchanged) changed++;
+          notified += res.notifiedDevices ?? 0;
         } catch (e) {
           failed++;
           console.error("WalletWallet actualizar", doc.id, e);
@@ -265,7 +267,7 @@ export async function refreshWalletwalletPasses(companyId: string, memberIds: st
       })
     );
   }
-  console.info("WalletWallet pases actualizados", companyId, `${changed} cambiados, ${failed} con error, ${docs.length} en total`);
+  console.info("WalletWallet pases actualizados", companyId, `${changed} cambiados, ${notified} iPhones avisados, ${failed} con error, ${docs.length} en total`);
   return changed;
 }
 

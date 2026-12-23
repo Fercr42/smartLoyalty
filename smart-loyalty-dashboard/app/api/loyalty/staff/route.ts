@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { DocumentReference, DocumentSnapshot, FieldPath, FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "../../../firebase/admin";
 import { canReach, maybeNotifyNearReward } from "../../../lib/automations";
-import { kickCron } from "../../../lib/cron-kick";
+import { kickCron, sendWhenDue } from "../../../lib/cron-kick";
 import { memberCoupons } from "../../../lib/coupons";
 import {
   applyClassSettings,
@@ -22,6 +22,7 @@ import { scheduleNotification } from "../../../lib/send-notification";
 import { checkPin, readStaffToken, signStaffToken } from "../../../lib/staff-auth";
 
 export const runtime = "nodejs";
+export const maxDuration = 300; // responde de inmediato; el resto es para esperar y mandar la reseña (sendWhenDue)
 
 // Escáner de empleados: login con PIN, buscar tarjeta, sumar puntos, canjear premio y usar cupón.
 
@@ -88,6 +89,7 @@ async function maybeRequestReview(
     // Sin celular ligado ni tarjeta guardada en Wallet no hay cómo avisarle: no se marca y se intenta en otra visita.
     if (!(await canReach(companyRef, memberId))) return;
     const delayMinutes = reviewDelayMinutes(reviews);
+    const sendAt = Date.now() + delayMinutes * 60_000;
     const pass = messages[companyLocale(company as { language?: unknown })].pass;
     await memberRef.update({ reviewRequestedAt: FieldValue.serverTimestamp(), reviewRequests: FieldValue.increment(1) });
     await scheduleNotification(
@@ -103,9 +105,10 @@ async function maybeRequestReview(
         memberIds: [memberId],
         link: survey ? `${origin}/encuesta/${company.id}?m=${memberId}` : `${origin}/r/${company.id}`,
       },
-      Date.now() + delayMinutes * 60_000,
+      sendAt,
       "none"
     );
+    sendWhenDue(origin, sendAt);
   } catch (e) {
     console.error("Reseña", e); // el punto ya quedó guardado
   }

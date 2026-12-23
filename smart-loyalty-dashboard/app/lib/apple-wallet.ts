@@ -103,6 +103,14 @@ export function logoTextFor(name: string, withBalance: boolean) {
   return visualWidth(name) <= (withBalance ? 15 : 24) ? name : undefined;
 }
 
+// El iPhone solo avisa si el texto cambió. Si el dueño manda otra vez la misma promo, estas marcas invisibles
+// (distintas en cada envío) hacen que cuente como nueva.
+export function sendMark(at = 0) {
+  const n = Math.floor(at / 1000) % 1024;
+  return n.toString(2).padStart(10, "0").replace(/0/g, "\u200b").replace(/1/g, "\u200c");
+}
+export const promoText = (promo: Promo) => clip(`${promo.title}${promo.at ? sendMark(promo.at) : ""}\n${promo.body ?? ""}`, 500);
+
 // La promo más reciente: la del cliente (envío por grupo) o la de todos.
 function latestPromo(company: AppleCompany, member: AppleMember) {
   const promos = [company.appleWalletPromo, member.applePromo].filter((p): p is Promo => Boolean(p?.title));
@@ -170,7 +178,7 @@ export function passJson({
   const backFields = [
     // Al cambiar, el iPhone la muestra como notificación ("%@" = el texto nuevo).
     ...(promo
-      ? [{ key: "promo", label: p.latestPromo, value: clip(`${promo.title}\n${promo.body ?? ""}`, 500), changeMessage: "%@" }]
+      ? [{ key: "promo", label: p.latestPromo, value: promoText(promo), changeMessage: "%@" }]
       : []),
     // Tocar la notificación solo abre la tarjeta (así es Apple): el enlace a la promo va enseguida.
     ...(promo && /^https:\/\/\S{1,240}$/.test(promo.url ?? "") ? [link("promo_link", p.viewPromo, promo.url!)] : []),

@@ -317,7 +317,7 @@ export async function sendNotification(companyId: string, payload: StoredNotific
   let apple = 0;
   if (appleWalletEnabled()) {
     try {
-      const promo = { title: payload.title.slice(0, 80), body: walletBody.slice(0, 400), at: Date.now(), url: payload.link || `${promoUrl}?src=wallet` };
+      const promo = { title: payload.title.slice(0, 80), body: walletBody.slice(0, 400), at: Date.now(), ...(payload.kind === "review" ? {} : { url: payload.link || `${promoUrl}?src=wallet` }) }; // la reseña ya tiene su propio enlace en la tarjeta
       const holders = new Set(await appleHolders(companyId));
       if (!memberIds) {
         await companyRef.update({ appleWalletPromo: promo });

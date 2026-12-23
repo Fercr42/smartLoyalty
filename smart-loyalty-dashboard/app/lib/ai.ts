@@ -6,6 +6,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { adminAuth, adminDb } from "../firebase/admin";
 import { AI_DAILY_LIMIT } from "./ai-context";
+import { raceModels } from "./ai-race";
 import { PLAN_EXPIRED_MESSAGE, planState, UPGRADE_MESSAGE } from "./plan";
 
 // Llamadas a la IA desde el servidor (las claves nunca llegan al navegador).
@@ -13,8 +14,11 @@ import { PLAN_EXPIRED_MESSAGE, planState, UPGRADE_MESSAGE } from "./plan";
 
 const PROVIDER = process.env.AI_PROVIDER === "claude" ? "claude" : "gemini";
 const CLAUDE_MODEL = "claude-opus-5";
-// Si Google retira un modelo, se prueba el siguiente. GEMINI_MODEL en Vercel fuerza uno.
-const GEMINI_MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ["gemini-3.6-flash", "gemini-flash-latest"];
+// Se intentan en este orden (ver raceModels). Los "lite" son modelos aparte: suelen responder cuando el principal
+// está saturado. GEMINI_MODEL en Vercel pone otro de primero.
+const GEMINI_MODELS = [
+  ...new Set([process.env.GEMINI_MODEL?.trim() || "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]),
+];
 
 export class AiError extends Error {
   constructor(message: string, public status = 502) {
@@ -59,73 +63,71 @@ export async function takeAiCredit(companyRef: DocumentReference) {
   });
 }
 
+// Si la IA no respondió, ese uso no cuenta.
+export async function returnAiCredit(companyRef: DocumentReference) {
+  const ref = companyRef.collection("private").doc("aiUsage");
+  await companyRef.firestore
+    .runTransaction(async (tx) => {
+      const data = (await tx.get(ref)).data();
+      if (data?.day === new Date().toISOString().slice(0, 10) && Number(data.count) > 0) tx.update(ref, { count: Number(data.count) - 1 });
+    })
+    .catch((e) => console.error("IA: devolver uso", e));
+}
+
 const BUSY = "La IA está ocupada. Inténtalo en un minuto.";
 const RETRY = "La IA no respondió. Inténtalo de nuevo.";
 
-// Vercel corta a los 60 s: cada intento tiene su propio límite para que quepan dos modelos.
-const GEMINI_TIMEOUT_MS = 25_000;
-
-// Corta la espera aunque la conexión no responda (la señal de cancelar no siempre llega a tiempo).
-function withTimeout<T>(promise: Promise<T>, ms: number) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(Object.assign(new Error("Gemini timeout"), { name: "TimeoutError" })), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-}
+// Vercel corta a los 60 s. Si un modelo no contesta en 7 s, entra el siguiente en paralelo.
+const GEMINI_TOTAL_MS = 50_000;
+const GEMINI_STAGGER_MS = 7_000;
 
 async function askGemini<T extends z.ZodType>(schema: T, system: string, content: string): Promise<z.infer<T>> {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const deadline = Date.now() + 52_000;
-  // Poco razonamiento: responde más rápido y para textos cortos alcanza.
-  const attempts = GEMINI_MODELS.map((model) => ({ model, lowThinking: true }));
-  for (let i = 0; i < attempts.length; i++) {
-    const { model, lowThinking } = attempts[i];
-    const last = i === attempts.length - 1;
-    const timeout = Math.min(GEMINI_TIMEOUT_MS, deadline - Date.now());
-    if (timeout < 5_000) break;
-    try {
-      const started = Date.now();
-      const response = await withTimeout(ai.models.generateContent({
+  const started = Date.now();
+
+  const run = async (model: string, signal: AbortSignal): Promise<z.infer<T>> => {
+    const ask = (lowThinking: boolean) =>
+      ai.models.generateContent({
         model,
         contents: content,
         config: {
           systemInstruction: system,
           responseMimeType: "application/json",
           responseJsonSchema: z.toJSONSchema(schema),
+          // Poco razonamiento: responde más rápido y para textos cortos alcanza.
           ...(lowThinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
-          abortSignal: AbortSignal.timeout(timeout),
-          httpOptions: { timeout },
+          abortSignal: signal,
+          httpOptions: { timeout: Math.max(GEMINI_TOTAL_MS - (Date.now() - started), 10_000) },
         },
-      }), timeout);
-      console.log("Gemini", model, `${Date.now() - started} ms`);
+      });
+    try {
+      const response = await ask(true).catch((e) => {
+        // Un modelo que no acepta el nivel de razonamiento: se reintenta sin él.
+        if (e instanceof GeminiApiError && e.status === 400 && /thinking/i.test(e.message)) return ask(false);
+        throw e;
+      });
       const parsed = schema.safeParse(JSON.parse(response.text ?? "null"));
       if (!parsed.success) throw new AiError("La IA no pudo responder esta vez. Prueba escribirlo de otra forma.");
+      console.log("Gemini", model, `${Date.now() - started} ms`);
       return parsed.data;
     } catch (e) {
-      if (e instanceof AiError) throw e;
-      if (e instanceof SyntaxError) throw new AiError(RETRY);
-      if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
-        console.error("Gemini tardó demasiado", model);
-        if (!last) continue;
-        throw new AiError(BUSY, 429);
-      }
-      if (e instanceof GeminiApiError) {
-        console.error("Gemini API", model, e.status, e.message.slice(0, 300));
-        // Un modelo que no acepta el nivel de razonamiento: se reintenta sin él.
-        if (e.status === 400 && lowThinking && /thinking/i.test(e.message)) {
-          attempts.splice(i + 1, 0, { model, lowThinking: false });
-          continue;
-        }
-        // Modelo retirado o saturado (pasa seguido en el plan gratis): se prueba el siguiente.
-        if ((e.status === 404 || e.status >= 500) && !last) continue;
-        if (e.status === 429 || e.status === 503) throw new AiError(BUSY, 429);
-        throw new AiError(RETRY);
+      if (!signal.aborted) {
+        const status = e instanceof GeminiApiError ? e.status : "";
+        console.warn("Gemini falló", model, status, e instanceof Error ? e.message.slice(0, 300) : e);
       }
       throw e;
     }
+  };
+
+  try {
+    return await raceModels(GEMINI_MODELS, run, { staggerMs: GEMINI_STAGGER_MS, totalMs: GEMINI_TOTAL_MS });
+  } catch (e) {
+    console.error("Gemini: ningún modelo respondió", `${Date.now() - started} ms`);
+    if (e instanceof AiError) throw e;
+    if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) throw new AiError(BUSY, 429);
+    if (e instanceof GeminiApiError && (e.status === 429 || e.status >= 500)) throw new AiError(BUSY, 429);
+    throw new AiError(RETRY);
   }
-  throw new AiError(RETRY);
 }
 
 async function askClaude<T extends z.ZodType>(schema: T, system: string, content: string): Promise<z.infer<T>> {

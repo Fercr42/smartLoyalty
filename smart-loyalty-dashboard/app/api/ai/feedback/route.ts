@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { aiErrorResponse, aiOwner, askAi, takeAiCredit } from "../../../lib/ai";
+import { aiErrorResponse, aiOwner, askAi, returnAiCredit, takeAiCredit } from "../../../lib/ai";
 import { requestI18n } from "../../../i18n/server";
 import { AI_DAILY_LIMIT, AI_LANGUAGE, cleanSummary, FeedbackSummarySchema } from "../../../lib/ai-context";
 
@@ -72,6 +72,7 @@ export async function POST(req: NextRequest) {
     await companyRef.collection("private").doc("aiFeedback").set({ ...stored, generatedAt: FieldValue.serverTimestamp() });
     return Response.json({ summary: { ...stored.summary, generatedAt: Date.now(), count: stored.count, average } });
   } catch (e) {
+    await returnAiCredit(companyRef);
     return aiErrorResponse(e);
   }
 }
